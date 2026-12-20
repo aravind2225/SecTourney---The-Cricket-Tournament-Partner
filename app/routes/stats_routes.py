@@ -73,47 +73,130 @@ def statistics(tournament_id):
         tournament_id
     )
 
+    # ======================================
+    # MOST RUNS
+    # ======================================
+
+    most_runs = sorted(
+        [p for p in stats if p["runs"] > 0],
+        key=lambda x: (
+            -x["runs"],
+            x["player"].lower()
+        )
+    )
+
+    # ======================================
+    # MOST FOURS
+    # ======================================
+
+    most_fours = sorted(
+        [p for p in stats if p["fours"] > 0],
+        key=lambda x: (
+            -x["fours"],
+            x["player"].lower()
+        )
+    )
+
+    # ======================================
+    # MOST SIXES
+    # ======================================
+
+    most_sixes = sorted(
+        [p for p in stats if p["sixes"] > 0],
+        key=lambda x: (
+            -x["sixes"],
+            x["player"].lower()
+        )
+    )
+
+    # ======================================
+    # MOST WICKETS
+    # ======================================
+
+    most_wickets = sorted(
+        [p for p in stats if p["wickets"] > 0],
+        key=lambda x: (
+            -x["wickets"],
+            x["player"].lower()
+        )
+    )
+
+    # ======================================
+    # MOST 3-FERS
+    # ======================================
+
+    most_three_fers = sorted(
+        [p for p in stats if p["three_fers"] > 0],
+        key=lambda x: (
+            -x["three_fers"],
+            x["player"].lower()
+        )
+    )
+
+    # ======================================
+    # MOST 50s
+    # ======================================
+
+    most_50s = sorted(
+        [p for p in stats if p["fifties"] > 0],
+        key=lambda x: (
+            -x["fifties"],
+            -x["runs"],
+            x["player"].lower()
+        )
+    )
+
+    # ======================================
+    # MOST DOT BALLS BOWLED
+    # ======================================
+
+    most_dot_balls = sorted(
+        [p for p in stats if p["dot_balls"] > 0],
+        key=lambda x: (
+            -x["dot_balls"],
+            x["player"].lower()
+        )
+    )
+
+    # ======================================
+    # BEST ECONOMY
+    # Minimum 6 overs across tournament
+    # ======================================
+
+    best_economy = sorted(
+        [
+            p for p in stats
+            if p["bowling_balls"] >= 36
+        ],
+        key=lambda x: (
+            x["economy"],
+            -x["wickets"],
+            x["player"].lower()
+        )
+    )
+
+    # ======================================
+    # ALL LEADERBOARD CATEGORIES
+    # ======================================
+
     categories = {
 
-        "runs": sorted(
-            [p for p in stats if p["runs"] > 0],
-            key=lambda x: (
-                -x["runs"],
-                x["player"].lower()
-            )
-        ),
+        "runs": most_runs,
 
-        "fours": sorted(
-            [p for p in stats if p["fours"] > 0],
-            key=lambda x: (
-                -x["fours"],
-                x["player"].lower()
-            )
-        ),
+        "fours": most_fours,
 
-        "sixes": sorted(
-            [p for p in stats if p["sixes"] > 0],
-            key=lambda x: (
-                -x["sixes"],
-                x["player"].lower()
-            )
-        ),
+        "sixes": most_sixes,
 
-        "wickets": sorted(
-            [p for p in stats if p["wickets"] > 0],
-            key=lambda x: (
-                -x["wickets"],
-                x["player"].lower()
-            )
-        ),
+        "wickets": most_wickets,
 
-        "three_fers": sorted(
-            [p for p in stats if p["three_fers"] > 0],
-            key=lambda x: (
-                -x["three_fers"],
-                x["player"].lower()
-            )
-        )
+        "three_fers": most_three_fers,
+
+        "fifties": most_50s,
+
+        "dot_balls": most_dot_balls,
+
+        "best_economy": best_economy
+
     }
 
     return render_template(

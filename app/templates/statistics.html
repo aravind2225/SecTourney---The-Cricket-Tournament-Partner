@@ -9,14 +9,31 @@
 
 <p>{{ tournament.name }}</p>
 
+
 {% set sections = [
+
     ('Most Runs', 'runs', 'batting_innings'),
+
     ('Most Fours', 'fours', 'batting_innings'),
+
     ('Most Sixes', 'sixes', 'batting_innings'),
+
+    ('Most 50s', 'fifties', 'batting_innings'),
+
     ('Most Wickets', 'wickets', 'bowling_innings'),
-    ('Most 3-Fers', 'three_fers', 'bowling_innings')
+
+    ('Most 3-Fers', 'three_fers', 'bowling_innings'),
+
+    ('Most Dot Balls Bowled', 'dot_balls', 'bowling_innings'),
+
+    ('Best Economy (Min 6 Overs)', 'best_economy', 'bowling_innings')
+
 ] %}
 
+
+<!-- ===================================== -->
+<!-- LEADERBOARD NAVIGATION -->
+<!-- ===================================== -->
 
 <div class="tabs">
 
@@ -29,11 +46,38 @@
 </div>
 
 
+<!-- ===================================== -->
+<!-- MAIN LEADERBOARDS -->
+<!-- ===================================== -->
+
 {% for title, key, innings_key in sections %}
 
 <div class="section-heading" id="{{ key }}">
+
     <h2>{{ title }}</h2>
+
+    {% if key == 'best_economy' %}
+
+    <p class="muted">
+        Minimum qualification: 6 overs (36 legal balls)
+    </p>
+
+    {% elif key == 'dot_balls' %}
+
+    <p class="muted">
+        Total dot balls across all tournament innings
+    </p>
+
+    {% elif key == 'fifties' %}
+
+    <p class="muted">
+        Number of individual innings with scores between 50 and 99
+    </p>
+
+    {% endif %}
+
 </div>
+
 
 <div class="panel table-container">
 
@@ -42,14 +86,35 @@
         <thead>
 
             <tr>
+
                 <th>#</th>
+
                 <th>Player</th>
+
                 <th>Team</th>
+
                 <th>Innings</th>
-                <th>{{ title }}</th>
+
+                {% if key == 'best_economy' %}
+
+                    <th>Overs Bowled</th>
+
+                    <th>Runs Conceded</th>
+
+                    <th>Wickets</th>
+
+                    <th>Economy</th>
+
+                {% else %}
+
+                    <th>{{ title }}</th>
+
+                {% endif %}
+
             </tr>
 
         </thead>
+
 
         <tbody>
 
@@ -67,18 +132,48 @@
 
                 <td>{{ player[innings_key] }}</td>
 
-                <td>
-                    <strong>{{ player[key] }}</strong>
-                </td>
+
+                {% if key == 'best_economy' %}
+
+                    <td>{{ player.bowling_overs }}</td>
+
+                    <td>{{ player.runs_conceded }}</td>
+
+                    <td>{{ player.wickets }}</td>
+
+                    <td>
+                        <strong>{{ "%.2f"|format(player.economy) }}</strong>
+                    </td>
+
+                {% else %}
+
+                    <td>
+                        <strong>{{ player[key] }}</strong>
+                    </td>
+
+                {% endif %}
 
             </tr>
 
             {% else %}
 
             <tr>
-                <td colspan="5" class="empty">
-                    No records available yet.
-                </td>
+
+                {% if key == 'best_economy' %}
+
+                    <td colspan="8" class="empty">
+                        No eligible bowlers yet.
+                        Players must complete at least 6 overs.
+                    </td>
+
+                {% else %}
+
+                    <td colspan="5" class="empty">
+                        No records available yet.
+                    </td>
+
+                {% endif %}
+
             </tr>
 
             {% endfor %}
@@ -92,11 +187,16 @@
 {% endfor %}
 
 
+<!-- ===================================== -->
 <!-- ADVANCED BATTING STATISTICS -->
+<!-- ===================================== -->
 
 <div class="section-heading">
+
     <h2>Advanced Batting Statistics</h2>
+
 </div>
+
 
 <div class="panel table-container">
 
@@ -105,16 +205,25 @@
         <thead>
 
             <tr>
+
                 <th>#</th>
+
                 <th>Player</th>
+
                 <th>Team</th>
+
                 <th>Innings</th>
+
                 <th>Runs</th>
+
                 <th>Average</th>
+
                 <th>Strike Rate</th>
+
             </tr>
 
         </thead>
+
 
         <tbody>
 
@@ -124,7 +233,9 @@
 
                 <td>{{ loop.index }}</td>
 
-                <td>{{ player.player }}</td>
+                <td>
+                    <strong>{{ player.player }}</strong>
+                </td>
 
                 <td>{{ player.team }}</td>
 
@@ -133,19 +244,27 @@
                 <td>{{ player.runs }}</td>
 
                 <td>
-                    {{ player.average if player.average is not none else '—' }}
+
+                    {{ player.average
+                       if player.average is not none
+                       else '—' }}
+
                 </td>
 
-                <td>{{ player.strike_rate }}</td>
+                <td>{{ "%.2f"|format(player.strike_rate) }}</td>
 
             </tr>
 
             {% else %}
 
             <tr>
+
                 <td colspan="7" class="empty">
+
                     No batting records available.
+
                 </td>
+
             </tr>
 
             {% endfor %}
@@ -155,5 +274,49 @@
     </table>
 
 </div>
+
+
+<!-- ===================================== -->
+<!-- SCROLL TO TOP BUTTON -->
+<!-- ===================================== -->
+
+<button
+    id="scrollToTop"
+    class="scroll-to-top"
+    title="Scroll to Top"
+    aria-label="Scroll to top"
+>
+    ↑
+</button>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const scrollButton = document.getElementById("scrollToTop");
+
+    // Show button after scrolling down
+    window.addEventListener("scroll", function () {
+
+        if (window.scrollY > 300) {
+            scrollButton.classList.add("show");
+        } else {
+            scrollButton.classList.remove("show");
+        }
+
+    });
+
+    // Smooth scroll to top
+    scrollButton.addEventListener("click", function () {
+
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
+        });
+
+    });
+
+});
+</script>
+
 
 {% endblock %}

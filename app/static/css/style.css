@@ -1998,3 +1998,78 @@ th {
     }
 
 }
+
+
+/* ==========================================
+   SCROLL TO TOP BUTTON
+========================================== */
+
+.scroll-to-top {
+    position: fixed;
+    right: 30px;
+    bottom: 30px;
+
+    width: 48px;
+    height: 48px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #36d399;
+    color: #071b16;
+
+    border: none;
+    border-radius: 14px;
+
+    font-size: 27px;
+    font-weight: 800;
+
+    cursor: pointer;
+
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(15px);
+
+    transition:
+        opacity 0.3s ease,
+        visibility 0.3s ease,
+        transform 0.3s ease,
+        background 0.3s ease;
+
+    z-index: 9999;
+
+    box-shadow: 0 5px 20px rgba(54, 211, 153, 0.25);
+}
+
+/* Visible state */
+
+.scroll-to-top.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+/* Hover effect */
+
+.scroll-to-top:hover {
+    background: #20bd87;
+    transform: translateY(-4px);
+}
+
+/* Mobile responsiveness */
+
+@media (max-width: 768px) {
+
+    .scroll-to-top {
+        right: 18px;
+        bottom: 20px;
+
+        width: 44px;
+        height: 44px;
+
+        font-size: 24px;
+        border-radius: 12px;
+    }
+
+}
