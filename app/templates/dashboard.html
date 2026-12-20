@@ -1,0 +1,272 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | SecTourney{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+
+    <div>
+        <h1>{{ tournament.name }}</h1>
+        <p>{{ tournament.format }} · {{ tournament.overs }} Overs</p>
+    </div>
+
+    <a class="btn-primary"
+       href="{{ url_for('match.upload', tournament_id=tournament.id) }}">
+        + Upload Match
+    </a>
+
+</div>
+
+
+<div class="stats-grid">
+
+    <div class="stat-card">
+        <span>Matches</span>
+        <h2>{{ matches|length }}</h2>
+    </div>
+
+    <div class="stat-card">
+        <span>Teams</span>
+        <h2>{{ points|length }}</h2>
+    </div>
+
+    <div class="stat-card">
+        <span>Total Runs</span>
+        <h2>{{ total_runs }}</h2>
+    </div>
+
+    <div class="stat-card">
+        <span>Total Wickets</span>
+        <h2>{{ total_wickets }}</h2>
+    </div>
+
+</div>
+
+
+<div class="section-heading">
+
+    <h2>Points Table</h2>
+
+    <a href="{{ url_for('stats.points', tournament_id=tournament.id) }}">
+        View Full Table →
+    </a>
+
+</div>
+
+
+<div class="panel table-container">
+
+    <table>
+
+        <thead>
+
+            <tr>
+                <th>#</th>
+                <th>Team</th>
+                <th>P</th>
+                <th>W</th>
+                <th>L</th>
+                <th>Pts</th>
+                <th>NRR</th>
+            </tr>
+
+        </thead>
+
+        <tbody>
+
+            {% for row in points %}
+
+            <tr>
+
+                <td>{{ loop.index }}</td>
+                <td><strong>{{ row.team }}</strong></td>
+                <td>{{ row.played }}</td>
+                <td>{{ row.won }}</td>
+                <td>{{ row.lost }}</td>
+                <td>{{ row.points }}</td>
+                <td>{{ "%+.3f"|format(row.nrr) }}</td>
+
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+    {% if not points %}
+        <p class="empty">Upload your first match.</p>
+    {% endif %}
+
+</div>
+
+
+<!-- =========================================
+     ORANGE CAP & PURPLE CAP
+========================================= -->
+
+<div class="cap-section">
+
+    <!-- ORANGE CAP -->
+
+    <div class="cap-card orange-cap">
+
+        <div class="cap-icon">
+            🏏
+        </div>
+
+        <div class="cap-heading">
+            <span>ORANGE CAP</span>
+            <small>LEADING RUN SCORER</small>
+        </div>
+
+        {% if orange_cap %}
+
+            {% for player in orange_cap %}
+
+            <div class="cap-player">
+
+                <div class="cap-player-info">
+
+                    <h3>{{ player.player }}</h3>
+
+                    <p>{{ player.team }}</p>
+
+                </div>
+
+                <div class="cap-stat">
+
+                    <strong>
+                        {{ player.total_runs }}
+                    </strong>
+
+                    <span>RUNS</span>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+            <div class="cap-footer">
+                <span>{{ orange_cap[0].innings }} innings</span>
+                <span>Most Runs</span>
+            </div>
+
+        {% else %}
+
+            <div class="cap-empty">
+                No batting records yet
+            </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- PURPLE CAP -->
+
+    <div class="cap-card purple-cap">
+
+        <div class="cap-icon">
+            🏆
+        </div>
+
+        <div class="cap-heading">
+            <span>PURPLE CAP</span>
+            <small>LEADING WICKET TAKER</small>
+        </div>
+
+        {% if purple_cap %}
+
+            {% for player in purple_cap %}
+
+            <div class="cap-player">
+
+                <div class="cap-player-info">
+
+                    <h3>{{ player.player }}</h3>
+
+                    <p>{{ player.team }}</p>
+
+                </div>
+
+                <div class="cap-stat">
+
+                    <strong>
+                        {{ player.total_wickets }}
+                    </strong>
+
+                    <span>WICKETS</span>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+            <div class="cap-footer">
+                <span>{{ purple_cap[0].innings }} innings</span>
+                <span>Most Wickets</span>
+            </div>
+
+        {% else %}
+
+            <div class="cap-empty">
+                No bowling records yet
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+
+<div class="section-heading">
+    <h2>Recent Matches</h2>
+</div>
+
+{% for match in matches %}
+
+<div class="panel match-card">
+
+    <div class="match-teams">
+
+        <h3>{{ match.team1 }}</h3>
+
+        <span class="vs-text">VS</span>
+
+        <h3>{{ match.team2 }}</h3>
+
+    </div>
+
+    <div class="match-result">
+
+        <p>{{ match.result }}</p>
+
+        <a href="{{ url_for(
+            'match.match_detail',
+            tournament_id=tournament.id,
+            match_id=match.id
+        ) }}" class="scorecard-link">
+
+            View Scorecard →
+
+        </a>
+
+    </div>
+
+</div>
+
+{% else %}
+
+<div class="panel empty">
+    No matches uploaded yet.
+</div>
+
+{% endfor %}
+
+
+{% endblock %}

@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SecTourney | Cricket Tournament Management Platform</title>
+
+    <meta name="description"
+        content="Create cricket tournaments, upload Cricheroes scorecards, automatically calculate points tables, player statistics and tournament leaders with SecTourney.">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="landing-body">
+
+    <!-- =========================================
+     NAVBAR
+========================================= -->
+
+    <header class="landing-navbar">
+
+        <a href="{{ url_for('tournament.landing') }}" class="landing-brand">
+            <span class="brand-icon">🏏</span>
+            Sec<span>Tourney</span>
+        </a>
+
+        <nav class="landing-nav-links">
+            <a href="#features">Features</a>
+            <a href="#how-it-works">How It Works</a>
+            <a href="#statistics">Statistics</a>
+        </nav>
+
+        <div class="landing-nav-actions">
+
+            {% if current_user %}
+
+            <a href="{{ url_for('tournament.index') }}" class="landing-login">
+                My Tournaments
+            </a>
+
+            {% else %}
+
+            <a href="{{ url_for('auth.login') }}" class="landing-login">
+                Login
+            </a>
+
+            <a href="{{ url_for('auth.register') }}" class="landing-register">
+                Get Started →
+            </a>
+
+            {% endif %}
+
+        </div>
+
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle navigation">
+            ☰
+        </button>
+
+    </header>
+
+
+    <!-- =========================================
+     HERO SECTION
+========================================= -->
+
+    <section class="landing-hero">
+
+        <div class="hero-background-glow"></div>
+
+        <div class="hero-content">
+
+            <div class="hero-badge">
+                <span class="live-dot"></span>
+                THE ULTIMATE CRICKET TOURNAMENT PARTNER
+            </div>
+
+            <h1>
+                Every Match.<br>
+                Every Run.<br>
+                <span>Every Victory.</span>
+            </h1>
+
+            <p class="hero-description">
+
+                Your entire cricket tournament, managed in one place.
+
+                Upload match scorecards, automatically generate
+                points tables, track player performances and
+                celebrate your tournament champions.
+
+            </p>
+
+            <div class="hero-actions">
+
+                {% if current_user %}
+
+                <a href="{{ url_for('tournament.index') }}" class="hero-primary-btn">
+                    Go to Dashboard
+                    <span>→</span>
+                </a>
+
+                {% else %}
+
+                <a href="{{ url_for('auth.register') }}" class="hero-primary-btn">
+                    Create Your Tournament
+                    <span>→</span>
+                </a>
+
+                <a href="{{ url_for('auth.login') }}" class="hero-secondary-btn">
+                    Login to Account
+                </a>
+
+                {% endif %}
+
+            </div>
+
+            <div class="hero-trust">
+                <span>✓</span> Automated Scorecard Processing
+                <span>✓</span> Complete Tournament Analytics
+            </div>
+
+        </div>
+
+        <div class="hero-visual">
+
+            <div class="hero-image-overlay"></div>
+
+            <div class="hero-floating-card hero-card-top">
+
+                <span class="floating-card-icon">🏆</span>
+
+                <div>
+                    <strong>Tournament Ready</strong>
+                    <small>Everything in one dashboard</small>
+                </div>
+
+            </div>
+
+            <div class="hero-floating-card hero-card-bottom">
+
+                <span class="floating-card-icon">📊</span>
+
+                <div>
+                    <strong>Live Statistics</strong>
+                    <small>Runs · Wickets · Standings</small>
+                </div>
+
+            </div>
+
+            <div class="hero-image-caption">
+                BUILT FOR THE LOVE OF CRICKET
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =========================================
+     VALUE STRIP
+========================================= -->
+
+    <section class="landing-value-strip">
+
+        <div>
+            <strong>01</strong>
+            <span>Upload Scorecards</span>
+        </div>
+
+        <div>
+            <strong>02</strong>
+            <span>Automate Results</span>
+        </div>
+
+        <div>
+            <strong>03</strong>
+            <span>Track Performances</span>
+        </div>
+
+        <div>
+            <strong>04</strong>
+            <span>Celebrate Champions</span>
+        </div>
+
+    </section>
+
+
+    <!-- =========================================
+     FEATURES
+========================================= -->
+
+    <section class="landing-section" id="features">
+
+        <div class="landing-section-heading">
+
+            <span class="section-eyebrow">
+                EVERYTHING YOU NEED
+            </span>
+
+            <h2>
+                One Platform.<br>
+                <span>Complete Tournament Control.</span>
+            </h2>
+
+            <p>
+                Stop managing cricket tournaments manually.
+                Let SecTourney handle the numbers while you
+                focus on the game.
+            </p>
+
+        </div>
+
+
+        <div class="landing-feature-grid">
+
+            <article class="landing-feature-card">
+
+                <div class="feature-icon green-icon">
+                    📄
+                </div>
+
+                <h3>Smart Scorecard Upload</h3>
+
+                <p>
+                    Upload Cricheroes match scorecard PDFs.
+                    Extract innings, squads, batting and bowling
+                    performances automatically.
+                </p>
+
+                <span class="feature-number">01</span>
+
+            </article>
+
+
+            <article class="landing-feature-card">
+
+                <div class="feature-icon blue-icon">
+                    🏆
+                </div>
+
+                <h3>Automatic Match Results</h3>
+
+                <p>
+                    Keep every match result organized.
+                    Track participating teams, winners,
+                    scores and match details.
+                </p>
+
+                <span class="feature-number">02</span>
+
+            </article>
+
+
+            <article class="landing-feature-card">
+
+                <div class="feature-icon purple-icon">
+                    📊
+                </div>
+
+                <h3>Dynamic Points Table</h3>
+
+                <p>
+                    Automatically calculate matches played,
+                    wins, losses, ties, points and net
+                    standings from saved match results.
+                </p>
+
+                <span class="feature-number">03</span>
+
+            </article>
+
+
+            <article class="landing-feature-card">
+
+                <div class="feature-icon orange-icon">
+                    🏏
+                </div>
+
+                <h3>Orange Cap</h3>
+
+                <p>
+                    Identify the leading run scorer
+                    throughout the tournament and
+                    track their batting achievements.
+                </p>
+
+                <span class="feature-number">04</span>
+
+            </article>
+
+
+            <article class="landing-feature-card">
+
+                <div class="feature-icon purple-icon">
+                    🎯
+                </div>
+
+                <h3>Purple Cap</h3>
+
+                <p>
+                    Track the leading wicket-taker
+                    and celebrate outstanding bowling
+                    performances.
+                </p>
+
+                <span class="feature-number">05</span>
+
+            </article>
+
+
+            <article class="landing-feature-card">
+
+                <div class="feature-icon green-icon">
+                    👥
+                </div>
+
+                <h3>Team Squads</h3>
+
+                <p>
+                    Automatically build team squads
+                    from uploaded scorecards and
+                    maintain player identities.
+                </p>
+
+                <span class="feature-number">06</span>
+
+            </article>
+
+        </div>
+
+    </section>
+
+
+    <!-- =========================================
+     STATISTICS SHOWCASE
+========================================= -->
+
+    <section class="landing-statistics" id="statistics">
+
+        <div class="statistics-content">
+
+            <span class="section-eyebrow">
+                PERFORMANCE TRACKER
+            </span>
+
+            <h2>
+                Every Performance<br>
+                <span>Deserves Recognition.</span>
+            </h2>
+
+            <p>
+                From explosive batting to match-winning bowling,
+                SecTourney keeps track of the performances
+                that make every tournament memorable.
+            </p>
+
+            <div class="statistics-list">
+
+                <div>
+                    <span class="stat-check">✓</span>
+                    Most Runs
+                </div>
+
+                <div>
+                    <span class="stat-check">✓</span>
+                    Most Fours
+                </div>
+
+                <div>
+                    <span class="stat-check">✓</span>
+                    Most Sixes
+                </div>
+
+                <div>
+                    <span class="stat-check">✓</span>
+                    Most Wickets
+                </div>
+
+                <div>
+                    <span class="stat-check">✓</span>
+                    Most 3-Fers
+                </div>
+
+            </div>
+
+            <a href="{{ url_for('auth.register') if not current_user else url_for('tournament.index') }}"
+                class="statistics-btn">
+                Explore SecTourney →
+            </a>
+
+        </div>
+
+
+        <div class="statistics-visual">
+
+            <div class="stats-preview-header">
+
+                <div>
+                    <span class="preview-dot"></span>
+                    TOURNAMENT PERFORMANCE
+                </div>
+
+                <span>ANALYTICS</span>
+
+            </div>
+
+            <div class="cap-preview orange-preview">
+
+                <div class="preview-cap-icon">🏏</div>
+
+                <div class="preview-cap-info">
+                    <small>ORANGE CAP</small>
+                    <strong>Leading Run Scorer</strong>
+                    <span>Batting Excellence</span>
+                </div>
+
+                <div class="preview-cap-symbol">OR</div>
+
+            </div>
+
+            <div class="cap-preview purple-preview">
+
+                <div class="preview-cap-icon">🏆</div>
+
+                <div class="preview-cap-info">
+                    <small>PURPLE CAP</small>
+                    <strong>Leading Wicket Taker</strong>
+                    <span>Bowling Excellence</span>
+                </div>
+
+                <div class="preview-cap-symbol">PU</div>
+
+            </div>
+
+            <div class="preview-stat-grid">
+
+                <div>
+                    <strong>RUNS</strong>
+                    <span>Batting</span>
+                </div>
+
+                <div>
+                    <strong>4s / 6s</strong>
+                    <span>Boundaries</span>
+                </div>
+
+                <div>
+                    <strong>WICKETS</strong>
+                    <span>Bowling</span>
+                </div>
+
+                <div>
+                    <strong>3-FERS</strong>
+                    <span>Milestones</span>
+                </div>
+
+            </div>
+
+            <div class="preview-footer">
+                ALL YOUR TOURNAMENT STATISTICS IN ONE PLACE
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =========================================
+     HOW IT WORKS
+========================================= -->
+
+    <section class="landing-section workflow-section" id="how-it-works">
+
+        <div class="landing-section-heading">
+
+            <span class="section-eyebrow">
+                SIMPLE. SMART. AUTOMATED.
+            </span>
+
+            <h2>
+                Your Tournament.<br>
+                <span>Four Simple Steps.</span>
+            </h2>
+
+            <p>
+                Get your tournament up and running
+                without complicated spreadsheets.
+            </p>
+
+        </div>
+
+
+        <div class="workflow-grid">
+
+            <div class="workflow-step">
+
+                <div class="workflow-icon">👤</div>
+
+                <span class="workflow-number">STEP 01</span>
+
+                <h3>Create Account</h3>
+
+                <p>
+                    Register on SecTourney and
+                    access your personal dashboard.
+                </p>
+
+            </div>
+
+
+            <div class="workflow-step">
+
+                <div class="workflow-icon">🏆</div>
+
+                <span class="workflow-number">STEP 02</span>
+
+                <h3>Create Tournament</h3>
+
+                <p>
+                    Set up your tournament format,
+                    overs and points configuration.
+                </p>
+
+            </div>
+
+
+            <div class="workflow-step">
+
+                <div class="workflow-icon">📄</div>
+
+                <span class="workflow-number">STEP 03</span>
+
+                <h3>Upload Scorecards</h3>
+
+                <p>
+                    Upload match PDFs one by one
+                    and review the extracted information.
+                </p>
+
+            </div>
+
+
+            <div class="workflow-step">
+
+                <div class="workflow-icon">📈</div>
+
+                <span class="workflow-number">STEP 04</span>
+
+                <h3>Track Everything</h3>
+
+                <p>
+                    View match results, standings,
+                    player statistics and team squads.
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =========================================
+     MULTI USER FEATURE
+========================================= -->
+
+    <section class="landing-community">
+
+        <div class="community-content">
+
+            <span class="section-eyebrow">
+                BUILT FOR EVERY CRICKET ORGANIZER
+            </span>
+
+            <h2>
+                Your Tournament.<br>
+                Your Space. Your Control.
+            </h2>
+
+            <p>
+                Create your own account and manage
+                your tournaments independently.
+                Your tournament data stays separate
+                from other users' tournaments.
+            </p>
+
+            <a href="{{ url_for('auth.register') if not current_user else url_for('tournament.index') }}"
+                class="hero-primary-btn">
+                Get Started Today →
+            </a>
+
+        </div>
+
+        <div class="community-decoration">
+
+            <div class="community-ball">🏏</div>
+
+            <div class="community-circle circle-one"></div>
+            <div class="community-circle circle-two"></div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =========================================
+     FINAL CTA
+========================================= -->
+
+    <section class="landing-cta">
+
+        <span class="section-eyebrow">
+            THE GAME DESERVES BETTER MANAGEMENT
+        </span>
+
+        <h2>
+            Ready to Run Your<br>
+            <span>Next Big Tournament?</span>
+        </h2>
+
+        <p>
+            Start managing your cricket tournament
+            smarter with SecTourney.
+        </p>
+
+        <div class="hero-actions">
+
+            {% if current_user %}
+
+            <a href="{{ url_for('tournament.index') }}" class="hero-primary-btn">
+                Open My Dashboard →
+            </a>
+
+            {% else %}
+
+            <a href="{{ url_for('auth.register') }}" class="hero-primary-btn">
+                Create Free Account →
+            </a>
+
+            <a href="{{ url_for('auth.login') }}" class="hero-secondary-btn">
+                Already Registered? Login
+            </a>
+
+            {% endif %}
+
+        </div>
+
+    </section>
+
+
+    <!-- =========================================
+     FOOTER
+========================================= -->
+
+    <footer class="landing-footer">
+
+        <div class="footer-brand">
+
+            <a href="{{ url_for('tournament.landing') }}" class="landing-brand">
+                🏏 Sec<span>Tourney</span>
+            </a>
+
+            <p>
+                Your ultimate cricket tournament partner.
+                Manage every match, player and achievement
+                in one place.
+            </p>
+
+        </div>
+
+        <div class="footer-links">
+
+            <div>
+                <strong>PLATFORM</strong>
+                <a href="#features">Features</a>
+                <a href="#statistics">Statistics</a>
+                <a href="#how-it-works">How It Works</a>
+            </div>
+
+            <div>
+                <strong>ACCOUNT</strong>
+
+                {% if current_user %}
+
+                <a href="{{ url_for('tournament.index') }}">
+                    My Tournaments
+                </a>
+
+                {% else %}
+
+                <a href="{{ url_for('auth.login') }}">Login</a>
+                <a href="{{ url_for('auth.register') }}">Register</a>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        <div class="footer-bottom">
+
+            <span>© {{ current_year }} SecTourney. All rights reserved.</span>
+
+            <span>BUILT FOR THE LOVE OF CRICKET 🏏</span>
+
+        </div>
+
+    </footer>
+
+
+    <script>
+
+        const menuButton = document.getElementById("mobileMenuBtn");
+
+        const navLinks = document.querySelector(".landing-nav-links");
+
+        menuButton.addEventListener("click", function () {
+
+            navLinks.classList.toggle("mobile-nav-open");
+
+        });
+
+        document.querySelectorAll(".landing-nav-links a").forEach(link => {
+
+            link.addEventListener("click", function () {
+
+                navLinks.classList.remove("mobile-nav-open");
+
+            });
+
+        });
+
+    </script>
+
+</body>
+
+</html>

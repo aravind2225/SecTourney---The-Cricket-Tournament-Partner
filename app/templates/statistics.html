@@ -1,0 +1,159 @@
+
+{% extends "base.html" %}
+
+{% block title %}Player Statistics | SecTourney{% endblock %}
+
+{% block content %}
+
+<h1>Player Statistics</h1>
+
+<p>{{ tournament.name }}</p>
+
+{% set sections = [
+    ('Most Runs', 'runs', 'batting_innings'),
+    ('Most Fours', 'fours', 'batting_innings'),
+    ('Most Sixes', 'sixes', 'batting_innings'),
+    ('Most Wickets', 'wickets', 'bowling_innings'),
+    ('Most 3-Fers', 'three_fers', 'bowling_innings')
+] %}
+
+
+<div class="tabs">
+
+    {% for title, key, innings_key in sections %}
+
+    <a href="#{{ key }}">{{ title }}</a>
+
+    {% endfor %}
+
+</div>
+
+
+{% for title, key, innings_key in sections %}
+
+<div class="section-heading" id="{{ key }}">
+    <h2>{{ title }}</h2>
+</div>
+
+<div class="panel table-container">
+
+    <table>
+
+        <thead>
+
+            <tr>
+                <th>#</th>
+                <th>Player</th>
+                <th>Team</th>
+                <th>Innings</th>
+                <th>{{ title }}</th>
+            </tr>
+
+        </thead>
+
+        <tbody>
+
+            {% for player in categories[key] %}
+
+            <tr>
+
+                <td>{{ loop.index }}</td>
+
+                <td>
+                    <strong>{{ player.player }}</strong>
+                </td>
+
+                <td>{{ player.team }}</td>
+
+                <td>{{ player[innings_key] }}</td>
+
+                <td>
+                    <strong>{{ player[key] }}</strong>
+                </td>
+
+            </tr>
+
+            {% else %}
+
+            <tr>
+                <td colspan="5" class="empty">
+                    No records available yet.
+                </td>
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+{% endfor %}
+
+
+<!-- ADVANCED BATTING STATISTICS -->
+
+<div class="section-heading">
+    <h2>Advanced Batting Statistics</h2>
+</div>
+
+<div class="panel table-container">
+
+    <table>
+
+        <thead>
+
+            <tr>
+                <th>#</th>
+                <th>Player</th>
+                <th>Team</th>
+                <th>Innings</th>
+                <th>Runs</th>
+                <th>Average</th>
+                <th>Strike Rate</th>
+            </tr>
+
+        </thead>
+
+        <tbody>
+
+            {% for player in categories.runs %}
+
+            <tr>
+
+                <td>{{ loop.index }}</td>
+
+                <td>{{ player.player }}</td>
+
+                <td>{{ player.team }}</td>
+
+                <td>{{ player.batting_innings }}</td>
+
+                <td>{{ player.runs }}</td>
+
+                <td>
+                    {{ player.average if player.average is not none else '—' }}
+                </td>
+
+                <td>{{ player.strike_rate }}</td>
+
+            </tr>
+
+            {% else %}
+
+            <tr>
+                <td colspan="7" class="empty">
+                    No batting records available.
+                </td>
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+{% endblock %}

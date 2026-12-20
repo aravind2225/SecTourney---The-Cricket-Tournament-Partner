@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Team Squads | SecTourney{% endblock %}
+
+{% block content %}
+
+<h1>Team Squads</h1>
+
+<p>{{ tournament.name }}</p>
+
+
+<div class="squad-grid">
+
+    {% for team in teams %}
+
+    <div class="panel squad-card">
+
+        <h2>{{ team.name }}</h2>
+
+        <p class="muted">
+            {{ team.players|length }} Players
+        </p>
+
+        {% for player in team.players %}
+
+        <div class="player-row">
+
+            <span>{{ player.name }}</span>
+
+            <div>
+
+                {% if player.captain %}
+                    <span class="role-badge">C</span>
+                {% endif %}
+
+                {% if player.wicketkeeper %}
+                    <span class="role-badge">WK</span>
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        {% else %}
+
+        <p class="muted">No registered players.</p>
+
+        {% endfor %}
+
+    </div>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

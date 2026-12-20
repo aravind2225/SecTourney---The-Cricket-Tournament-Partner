@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}My Tournaments | SecTourney{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+
+    <div>
+        <h1>Welcome, {{ current_user.username }}!</h1>
+        <p>Manage your cricket tournaments.</p>
+    </div>
+
+</div>
+
+
+<div class="panel">
+
+    <h2>Create Tournament</h2>
+
+    <form method="POST" action="{{ url_for('tournament.create_tournament') }}">
+
+        <div class="form-grid">
+
+            <div class="form-group">
+
+                <label>Tournament Name</label>
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="text" name="name" placeholder="IFPL Season 5" maxlength="150" required>
+
+            </div>
+
+            <div class="form-group">
+
+                <label>Format</label>
+
+                <select name="format">
+
+                    <option>T10</option>
+                    <option selected>T20</option>
+                    <option>ODI</option>
+                    <option>Custom</option>
+
+                </select>
+
+            </div>
+
+            <div class="form-group">
+
+                <label>Overs</label>
+
+                <input type="number" name="overs" value="20" min="1" max="100" required>
+
+            </div>
+
+            <div class="form-group">
+
+                <label>Points for Win</label>
+
+                <input type="number" name="win_points" value="2" min="0" required>
+
+            </div>
+
+        </div>
+
+        <button class="btn-primary" type="submit">
+            + Create Tournament
+        </button>
+
+    </form>
+
+</div>
+
+
+<div class="section-heading">
+
+    <h2>My Tournaments</h2>
+
+    <span class="tag">
+        {{ tournaments|length }} Tournaments
+    </span>
+
+</div>
+
+
+<div class="tournament-grid">
+
+    {% for t in tournaments %}
+
+    <div class="panel tournament-card">
+
+        <span class="tag">
+            {{ t.format }} · {{ t.overs }} Overs
+        </span>
+
+        <h2>{{ t.name }}</h2>
+
+        <p>{{ t.match_count }} Matches</p>
+
+        <a class="btn-primary" href="{{ url_for(
+                'tournament.dashboard',
+                tournament_id=t.id
+           ) }}">
+
+            Open Tournament →
+
+        </a>
+
+    </div>
+
+    {% else %}
+
+    <div class="panel empty">
+
+        <h3>No tournaments yet!</h3>
+
+        <p>
+            Create your first cricket tournament
+            and start uploading scorecards.
+        </p>
+
+    </div>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

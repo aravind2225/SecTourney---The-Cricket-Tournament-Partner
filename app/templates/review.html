@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Review Match | SecTourney{% endblock %}
+
+{% block content %}
+
+<h1>Review Extracted Match</h1>
+
+<p>{{ tournament.name }}</p>
+
+
+<div class="panel">
+
+    <h2>{{ data.team1 }} vs {{ data.team2 }}</h2>
+
+    <p>{{ data.result }}</p>
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <span>Innings</span>
+            <h2>{{ data.innings|length }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <span>Squad Entries</span>
+            <h2>{{ data.squads|length }}</h2>
+        </div>
+
+    </div>
+
+</div>
+
+
+<div class="panel">
+
+    <form
+        method="POST"
+        action="{{ url_for('match.confirm_match', tournament_id=tournament_id) }}"
+    >
+        <input type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}"
+            >
+        <input
+            type="hidden"
+            name="pdf_filename"
+            value="{{ pdf_filename }}"
+        >
+
+        <div class="form-group">
+
+            <label>Match JSON</label>
+
+            <textarea
+                id="parsed_json"
+                name="parsed_json"
+                rows="30"
+                spellcheck="false"
+                required
+            >{{ parsed_json }}</textarea>
+
+        </div>
+
+        <button class="btn-primary">
+            Confirm & Save Match
+        </button>
+
+        <button
+            type="button"
+            class="btn-secondary"
+            onclick="formatJSON()"
+        >
+            Format JSON
+        </button>
+
+    </form>
+
+</div>
+
+{% endblock %}

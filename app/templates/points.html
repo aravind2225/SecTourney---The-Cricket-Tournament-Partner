@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Points Table | SecTourney{% endblock %}
+
+{% block content %}
+
+<h1>Points Table</h1>
+
+<p>{{ tournament.name }}</p>
+
+<div class="panel table-container">
+
+    <table>
+
+        <thead>
+
+            <tr>
+                <th>#</th>
+                <th>Team</th>
+                <th>P</th>
+                <th>W</th>
+                <th>L</th>
+                <th>T</th>
+                <th>NR</th>
+                <th>Pts</th>
+                <th>NRR</th>
+            </tr>
+
+        </thead>
+
+        <tbody>
+
+            {% for row in table %}
+
+            <tr>
+
+                <td>{{ loop.index }}</td>
+                <td><strong>{{ row.team }}</strong></td>
+                <td>{{ row.played }}</td>
+                <td>{{ row.won }}</td>
+                <td>{{ row.lost }}</td>
+                <td>{{ row.tied }}</td>
+                <td>{{ row.nr }}</td>
+                <td>{{ row.points }}</td>
+                <td>{{ "%+.3f"|format(row.nrr) }}</td>
+
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+    {% if not table %}
+        <p class="empty">No match data available.</p>
+    {% endif %}
+
+</div>
+
+{% endblock %}

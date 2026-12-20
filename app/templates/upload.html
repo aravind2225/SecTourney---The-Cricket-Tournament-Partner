@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Upload Match | SecTourney{% endblock %}
+
+{% block content %}
+
+<h1>Upload Match Scorecard</h1>
+
+<p>{{ tournament.name }}</p>
+
+
+<div class="panel upload-panel">
+
+    <div class="upload-icon">📄</div>
+
+    <h2>Cricheroes PDF</h2>
+
+    <p>Upload one completed match scorecard at a time.</p>
+
+    <form method="POST" enctype="multipart/form-data"
+        action="{{ url_for('match.upload_pdf', tournament_id=tournament.id) }}">
+
+        <div class="form-group">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="file" name="scorecard" accept=".pdf,application/pdf" required>
+
+        </div>
+
+        <button class="btn-primary">
+            Extract Match Data →
+        </button>
+
+    </form>
+
+</div>
+
+{% endblock %}
