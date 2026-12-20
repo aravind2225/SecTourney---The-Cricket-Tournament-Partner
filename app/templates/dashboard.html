@@ -268,5 +268,46 @@
 
 {% endfor %}
 
+<!-- ===================================== -->
+<!-- SCROLL TO TOP BUTTON -->
+<!-- ===================================== -->
+
+<button
+    id="scrollToTop"
+    class="scroll-to-top"
+    title="Scroll to Top"
+    aria-label="Scroll to top"
+>
+    ↑
+</button>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const scrollButton = document.getElementById("scrollToTop");
+
+    // Show button after scrolling down
+    window.addEventListener("scroll", function () {
+
+        if (window.scrollY > 300) {
+            scrollButton.classList.add("show");
+        } else {
+            scrollButton.classList.remove("show");
+        }
+
+    });
+
+    // Smooth scroll to top
+    scrollButton.addEventListener("click", function () {
+
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
+        });
+
+    });
+
+});
+</script>
 
 {% endblock %}
