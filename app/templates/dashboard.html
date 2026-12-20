@@ -11,8 +11,7 @@
         <p>{{ tournament.format }} · {{ tournament.overs }} Overs</p>
     </div>
 
-    <a class="btn-primary"
-       href="{{ url_for('match.upload', tournament_id=tournament.id) }}">
+    <a class="btn-primary" href="{{ url_for('match.upload', tournament_id=tournament.id) }}">
         + Upload Match
     </a>
 
@@ -96,7 +95,7 @@
     </table>
 
     {% if not points %}
-        <p class="empty">Upload your first match.</p>
+    <p class="empty">Upload your first match.</p>
     {% endif %}
 
 </div>
@@ -123,42 +122,42 @@
 
         {% if orange_cap %}
 
-            {% for player in orange_cap %}
+        {% for player in orange_cap %}
 
-            <div class="cap-player">
+        <div class="cap-player">
 
-                <div class="cap-player-info">
+            <div class="cap-player-info">
 
-                    <h3>{{ player.player }}</h3>
+                <h3>{{ player.player }}</h3>
 
-                    <p>{{ player.team }}</p>
-
-                </div>
-
-                <div class="cap-stat">
-
-                    <strong>
-                        {{ player.total_runs }}
-                    </strong>
-
-                    <span>RUNS</span>
-
-                </div>
+                <p>{{ player.team }}</p>
 
             </div>
 
-            {% endfor %}
+            <div class="cap-stat">
 
-            <div class="cap-footer">
-                <span>{{ orange_cap[0].innings }} innings</span>
-                <span>Most Runs</span>
+                <strong>
+                    {{ player.total_runs }}
+                </strong>
+
+                <span>RUNS</span>
+
             </div>
+
+        </div>
+
+        {% endfor %}
+
+        <div class="cap-footer">
+            <span>{{ orange_cap[0].innings }} innings</span>
+            <span>Most Runs</span>
+        </div>
 
         {% else %}
 
-            <div class="cap-empty">
-                No batting records yet
-            </div>
+        <div class="cap-empty">
+            No batting records yet
+        </div>
 
         {% endif %}
 
@@ -180,42 +179,42 @@
 
         {% if purple_cap %}
 
-            {% for player in purple_cap %}
+        {% for player in purple_cap %}
 
-            <div class="cap-player">
+        <div class="cap-player">
 
-                <div class="cap-player-info">
+            <div class="cap-player-info">
 
-                    <h3>{{ player.player }}</h3>
+                <h3>{{ player.player }}</h3>
 
-                    <p>{{ player.team }}</p>
-
-                </div>
-
-                <div class="cap-stat">
-
-                    <strong>
-                        {{ player.total_wickets }}
-                    </strong>
-
-                    <span>WICKETS</span>
-
-                </div>
+                <p>{{ player.team }}</p>
 
             </div>
 
-            {% endfor %}
+            <div class="cap-stat">
 
-            <div class="cap-footer">
-                <span>{{ purple_cap[0].innings }} innings</span>
-                <span>Most Wickets</span>
+                <strong>
+                    {{ player.total_wickets }}
+                </strong>
+
+                <span>WICKETS</span>
+
             </div>
+
+        </div>
+
+        {% endfor %}
+
+        <div class="cap-footer">
+            <span>{{ purple_cap[0].innings }} innings</span>
+            <span>Most Wickets</span>
+        </div>
 
         {% else %}
 
-            <div class="cap-empty">
-                No bowling records yet
-            </div>
+        <div class="cap-empty">
+            No bowling records yet
+        </div>
 
         {% endif %}
 
@@ -272,42 +271,37 @@
 <!-- SCROLL TO TOP BUTTON -->
 <!-- ===================================== -->
 
-<button
-    id="scrollToTop"
-    class="scroll-to-top"
-    title="Scroll to Top"
-    aria-label="Scroll to top"
->
+<button id="scrollToTop" class="scroll-to-top" title="Scroll to Top" aria-label="Scroll to top">
     ↑
 </button>
 
 <script>
-document.addEventListener("DOMContentLoaded", function () {
+    document.addEventListener("DOMContentLoaded", function () {
 
-    const scrollButton = document.getElementById("scrollToTop");
+        const scrollButton = document.getElementById("scrollToTop");
 
-    // Show button after scrolling down
-    window.addEventListener("scroll", function () {
+        // Show button after scrolling down
+        window.addEventListener("scroll", function () {
 
-        if (window.scrollY > 300) {
-            scrollButton.classList.add("show");
-        } else {
-            scrollButton.classList.remove("show");
-        }
+            if (window.scrollY > 300) {
+                scrollButton.classList.add("show");
+            } else {
+                scrollButton.classList.remove("show");
+            }
 
-    });
+        });
 
-    // Smooth scroll to top
-    scrollButton.addEventListener("click", function () {
+        // Smooth scroll to top
+        scrollButton.addEventListener("click", function () {
 
-        window.scrollTo({
-            top: 0,
-            behavior: "smooth"
+            window.scrollTo({
+                top: 0,
+                behavior: "smooth"
+            });
+
         });
 
     });
-
-});
 </script>
 
 {% endblock %}
