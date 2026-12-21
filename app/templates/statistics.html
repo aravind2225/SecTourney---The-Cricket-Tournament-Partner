@@ -8,7 +8,6 @@
 
 <p>{{ tournament.name }}</p>
 
-
 {% set sections = [
 
 ('Most Runs', 'runs', 'batting_innings'),
@@ -19,29 +18,105 @@
 
 ('Most 50s', 'fifties', 'batting_innings'),
 
+('Best Batting Average', 'best_batting_average', 'batting_innings'),
+
+('Best Batting Strike Rate', 'best_batting_strike_rate', 'batting_innings'),
+
+('Best Balls/Boundary Ratio', 'best_balls_per_boundary', 'batting_innings'),
+
 ('Most Wickets', 'wickets', 'bowling_innings'),
 
 ('Most 3-Fers', 'three_fers', 'bowling_innings'),
 
 ('Most Dot Balls Bowled', 'dot_balls', 'bowling_innings'),
 
-('Best Economy (Min 6 Overs)', 'best_economy', 'bowling_innings')
+('Best Economy (Min 6 Overs)', 'best_economy', 'bowling_innings'),
+
+
+
+('Best Bowling Average', 'best_bowling_average', 'bowling_innings'),
+
+('Best Bowling Strike Rate', 'best_bowling_strike_rate', 'bowling_innings'),
+
+('Best Bowling Figures', 'best_bowling_figures', 'bowling_innings')
 
 ] %}
 
 
 <!-- ===================================== -->
-<!-- LEADERBOARD NAVIGATION -->
+<!-- BATTING AND BOWLING NAVIGATION -->
 <!-- ===================================== -->
 
-<div class="tabs">
+<div class="stats-navigation">
 
-    {% for title, key, innings_key in sections %}
+    <!-- BATTING -->
+    <div class="stats-nav-group">
 
-    <a href="#{{ key }}">{{ title }}</a>
+        <div class="stats-nav-label">
+            <span>🏏</span> Batting
+        </div>
 
-    {% endfor %}
+        <div class="tabs">
 
+            <a href="#runs">Most Runs</a>
+
+            <a href="#fours">Most Fours</a>
+
+            <a href="#sixes">Most Sixes</a>
+
+            <a href="#fifties">Most 50s</a>
+
+            <a href="#best_batting_average">
+                Best Batting Average
+            </a>
+
+            <a href="#best_batting_strike_rate">
+                Best Batting Strike Rate
+            </a>
+
+            <a href="#best_balls_per_boundary">
+                Best Balls/Boundary Ratio
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- BOWLING -->
+    <div class="stats-nav-group">
+
+        <div class="stats-nav-label">
+            <span>🎯</span> Bowling
+        </div>
+
+        <div class="tabs">
+
+            <a href="#wickets">Most Wickets</a>
+
+            <a href="#three_fers">Most 3-Fers</a>
+
+            <a href="#dot_balls">Most Dot Balls Bowled</a>
+
+            <a href="#best_economy">
+                Best Economy (Min 6 Overs)
+            </a>
+
+            <a href="#best_bowling_average">
+                Best Bowling Average
+            </a>
+
+            <a href="#best_bowling_strike_rate">
+                Best Bowling Strike Rate
+            </a>
+
+            <a href="#best_bowling_figures">
+                Best Bowling Figures
+            </a>
+
+        </div>
+
+    </div>
 
 </div>
 
@@ -74,6 +149,49 @@
         Number of individual innings with scores between 50 and 99
     </p>
 
+    {% elif key == 'best_batting_average' %}
+
+    <p class="muted">
+        Minimum qualification: 2 batting innings.
+        Average = Runs / Times Dismissed.
+    </p>
+
+    {% elif key == 'best_batting_strike_rate' %}
+
+    <p class="muted">
+        Minimum qualification: 30 balls faced.
+        Strike Rate = Runs / Balls × 100.
+    </p>
+
+    {% elif key == 'best_balls_per_boundary' %}
+
+    <p class="muted">
+        Minimum qualification: 30 balls faced.
+        Ratio = Balls Faced / (Fours + Sixes).
+        Lower ratio is better.
+    </p>
+
+    {% elif key == 'best_bowling_average' %}
+
+    <p class="muted">
+        Bowling Average = Runs Conceded / Wickets.
+        Lower average is better.
+    </p>
+
+    {% elif key == 'best_bowling_strike_rate' %}
+
+    <p class="muted">
+        Bowling Strike Rate = Legal Balls Bowled / Wickets.
+        Lower strike rate is better.
+    </p>
+
+    {% elif key == 'best_bowling_figures' %}
+
+    <p class="muted">
+        Best individual innings figures, ranked by wickets
+        and then by fewest runs conceded.
+    </p>
+
     {% endif %}
 
 </div>
@@ -88,25 +206,58 @@
             <tr>
 
                 <th>#</th>
-
                 <th>Player</th>
-
                 <th>Team</th>
-
-                <th>Innings</th>
 
                 {% if key == 'best_economy' %}
 
                 <th>Overs Bowled</th>
-
                 <th>Runs Conceded</th>
+                <th>Wickets</th>
+                <th>Economy</th>
+
+                {% elif key == 'best_batting_average' %}
+
+                <th>Innings</th>
+                <th>Runs</th>
+                <th>Outs</th>
+                <th>Average</th>
+
+                {% elif key == 'best_batting_strike_rate' %}
+
+                <th>Balls</th>
+                <th>Runs</th>
+                <th>Strike Rate</th>
+
+                {% elif key == 'best_balls_per_boundary' %}
+
+                <th>Balls</th>
+                <th>Boundaries</th>
+                <th>4s</th>
+                <th>6s</th>
+                <th>Balls/Boundary</th>
+
+                {% elif key == 'best_bowling_average' %}
 
                 <th>Wickets</th>
+                <th>Runs Conceded</th>
+                <th>Bowling Average</th>
 
-                <th>Economy</th>
+                {% elif key == 'best_bowling_strike_rate' %}
+
+                <th>Wickets</th>
+                <th>Legal Balls</th>
+                <th>Bowling Strike Rate</th>
+
+                {% elif key == 'best_bowling_figures' %}
+
+                <th>Bowling Innings</th>
+                <th>Overs</th>
+                <th>Best Figures</th>
 
                 {% else %}
 
+                <th>Innings</th>
                 <th>{{ title }}</th>
 
                 {% endif %}
@@ -130,22 +281,84 @@
 
                 <td>{{ player.team }}</td>
 
-                <td>{{ player[innings_key] }}</td>
-
 
                 {% if key == 'best_economy' %}
 
                 <td>{{ player.bowling_overs }}</td>
-
                 <td>{{ player.runs_conceded }}</td>
-
                 <td>{{ player.wickets }}</td>
 
                 <td>
                     <strong>{{ "%.2f"|format(player.economy) }}</strong>
                 </td>
 
+
+                {% elif key == 'best_batting_average' %}
+
+                <td>{{ player.batting_innings }}</td>
+                <td>{{ player.runs }}</td>
+                <td>{{ player.outs }}</td>
+
+                <td>
+                    <strong>{{ "%.2f"|format(player.average) }}</strong>
+                </td>
+
+
+                {% elif key == 'best_batting_strike_rate' %}
+
+                <td>{{ player.balls }}</td>
+                <td>{{ player.runs }}</td>
+
+                <td>
+                    <strong>{{ "%.2f"|format(player.strike_rate) }}</strong>
+                </td>
+
+
+                {% elif key == 'best_balls_per_boundary' %}
+
+                <td>{{ player.balls }}</td>
+                <td>{{ player.boundaries }}</td>
+                <td>{{ player.fours }}</td>
+                <td>{{ player.sixes }}</td>
+
+                <td>
+                    <strong>{{ "%.2f"|format(player.balls_per_boundary) }}</strong>
+                </td>
+
+
+                {% elif key == 'best_bowling_average' %}
+
+                <td>{{ player.wickets }}</td>
+                <td>{{ player.runs_conceded }}</td>
+
+                <td>
+                    <strong>{{ "%.2f"|format(player.bowling_average) }}</strong>
+                </td>
+
+
+                {% elif key == 'best_bowling_strike_rate' %}
+
+                <td>{{ player.wickets }}</td>
+                <td>{{ player.bowling_balls }}</td>
+
+                <td>
+                    <strong>{{ "%.2f"|format(player.bowling_strike_rate) }}</strong>
+                </td>
+
+
+                {% elif key == 'best_bowling_figures' %}
+
+                <td>{{ player.bowling_innings }}</td>
+                <td>{{ player.best_bowling_overs }}</td>
+
+                <td>
+                    <strong>{{ player.best_bowling_figures }}</strong>
+                </td>
+
+
                 {% else %}
+
+                <td>{{ player[innings_key] }}</td>
 
                 <td>
                     <strong>{{ player[key] }}</strong>
@@ -161,9 +374,44 @@
 
                 {% if key == 'best_economy' %}
 
-                <td colspan="8" class="empty">
+                <td colspan="7" class="empty">
                     No eligible bowlers yet.
                     Players must complete at least 6 overs.
+                </td>
+
+                {% elif key == 'best_batting_average' %}
+
+                <td colspan="7" class="empty">
+                    No eligible batters yet.
+                    Players must have at least 2 batting innings
+                    and at least one dismissal.
+                </td>
+
+                {% elif key == 'best_batting_strike_rate' %}
+
+                <td colspan="6" class="empty">
+                    No eligible batters yet.
+                    Players must face at least 30 balls.
+                </td>
+
+                {% elif key == 'best_balls_per_boundary' %}
+
+                <td colspan="8" class="empty">
+                    No eligible batters yet.
+                    Players must face at least 30 balls
+                    and score at least one boundary.
+                </td>
+
+                {% elif key in ['best_bowling_average', 'best_bowling_strike_rate'] %}
+
+                <td colspan="6" class="empty">
+                    No bowling records available yet.
+                </td>
+
+                {% elif key == 'best_bowling_figures' %}
+
+                <td colspan="6" class="empty">
+                    No bowling figures available yet.
                 </td>
 
                 {% else %}
@@ -207,17 +455,11 @@
             <tr>
 
                 <th>#</th>
-
                 <th>Player</th>
-
                 <th>Team</th>
-
                 <th>Innings</th>
-
                 <th>Runs</th>
-
                 <th>Average</th>
-
                 <th>Strike Rate</th>
 
             </tr>
@@ -244,11 +486,9 @@
                 <td>{{ player.runs }}</td>
 
                 <td>
-
                     {{ player.average
                     if player.average is not none
                     else '—' }}
-
                 </td>
 
                 <td>{{ "%.2f"|format(player.strike_rate) }}</td>
@@ -260,9 +500,7 @@
             <tr>
 
                 <td colspan="7" class="empty">
-
                     No batting records available.
-
                 </td>
 
             </tr>
@@ -289,7 +527,6 @@
 
         const scrollButton = document.getElementById("scrollToTop");
 
-        // Show button after scrolling down
         window.addEventListener("scroll", function () {
 
             if (window.scrollY > 300) {
@@ -300,7 +537,6 @@
 
         });
 
-        // Smooth scroll to top
         scrollButton.addEventListener("click", function () {
 
             window.scrollTo({
@@ -312,6 +548,5 @@
 
     });
 </script>
-
 
 {% endblock %}

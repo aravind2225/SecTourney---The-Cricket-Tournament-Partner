@@ -5,47 +5,13 @@ from db import fetch_all
 def get_player_statistics(tournament_id):
 
     query = """
-    SELECT
-        p.id,
-        p.name AS player,
-        t.name AS team,
-
-        -- Batting statistics
-        COALESCE(b.runs, 0) AS runs,
-        COALESCE(b.balls, 0) AS balls,
-        COALESCE(b.fours, 0) AS fours,
-        COALESCE(b.sixes, 0) AS sixes,
-        COALESCE(b.outs, 0) AS outs,
-        COALESCE(b.innings, 0) AS batting_innings,
-        COALESCE(b.fifties, 0) AS fifties,
-
-        -- Bowling statistics
-        COALESCE(w.wickets, 0) AS wickets,
-        COALESCE(w.three_fers, 0) AS three_fers,
-        COALESCE(w.bowling_balls, 0) AS bowling_balls,
-        COALESCE(w.runs_conceded, 0) AS runs_conceded,
-        COALESCE(w.innings, 0) AS bowling_innings,
-        COALESCE(w.dot_balls, 0) AS dot_balls
-
-    FROM players p
-
-    JOIN teams t
-        ON t.id = p.team_id
-
-    -- ======================================
-    -- BATTING AGGREGATION
-    -- ======================================
-
-    LEFT JOIN (
-
+    WITH batting AS (
         SELECT
             bp.player_id,
-
             SUM(bp.runs)::INTEGER AS runs,
             SUM(bp.balls)::INTEGER AS balls,
             SUM(bp.fours)::INTEGER AS fours,
             SUM(bp.sixes)::INTEGER AS sixes,
-
             COUNT(*)::INTEGER AS innings,
 
             COUNT(*) FILTER (
@@ -53,33 +19,19 @@ def get_player_statistics(tournament_id):
             )::INTEGER AS outs,
 
             COUNT(*) FILTER (
-                WHERE bp.runs >= 50
-                AND bp.runs < 100
+                WHERE bp.runs >= 50 AND bp.runs < 100
             )::INTEGER AS fifties
 
         FROM batting_performances bp
-
-        JOIN innings i
-            ON i.id = bp.innings_id
-
-        JOIN matches m
-            ON m.id = i.match_id
-
+        JOIN innings i ON i.id = bp.innings_id
+        JOIN matches m ON m.id = i.match_id
         WHERE m.tournament_id = %s
-
         GROUP BY bp.player_id
+    ),
 
-    ) b ON b.player_id = p.id
-
-    -- ======================================
-    -- BOWLING AGGREGATION
-    -- ======================================
-
-    LEFT JOIN (
-
+    bowling AS (
         SELECT
             bw.player_id,
-
             SUM(bw.wickets)::INTEGER AS wickets,
 
             COUNT(*) FILTER (
@@ -87,9 +39,6 @@ def get_player_statistics(tournament_id):
             )::INTEGER AS three_fers,
 
             COUNT(*)::INTEGER AS innings,
-
-            -- Convert cricket overs notation into legal balls.
-            -- Example: 5.3 overs = 33 balls.
 
             SUM(
                 SPLIT_PART(bw.overs, '.', 1)::INTEGER * 6
@@ -103,27 +52,79 @@ def get_player_statistics(tournament_id):
             )::INTEGER AS bowling_balls,
 
             SUM(bw.runs)::INTEGER AS runs_conceded,
-
             SUM(bw.dots)::INTEGER AS dot_balls
 
         FROM bowling_performances bw
-
-        JOIN innings i
-            ON i.id = bw.innings_id
-
-        JOIN matches m
-            ON m.id = i.match_id
-
+        JOIN innings i ON i.id = bw.innings_id
+        JOIN matches m ON m.id = i.match_id
         WHERE m.tournament_id = %s
-
         GROUP BY bw.player_id
+    ),
 
-    ) w ON w.player_id = p.id
+    bowling_figures AS (
+        SELECT
+            bw.player_id,
+            bw.wickets,
+            bw.runs,
+            bw.overs,
+
+            ROW_NUMBER() OVER (
+                PARTITION BY bw.player_id
+                ORDER BY
+                    bw.wickets DESC,
+                    bw.runs ASC,
+                    bw.overs ASC
+            ) AS figure_rank
+
+        FROM bowling_performances bw
+        JOIN innings i ON i.id = bw.innings_id
+        JOIN matches m ON m.id = i.match_id
+        WHERE m.tournament_id = %s
+          AND bw.wickets > 0
+    )
+
+    SELECT
+        p.id,
+        p.name AS player,
+        t.name AS team,
+
+        COALESCE(b.runs, 0) AS runs,
+        COALESCE(b.balls, 0) AS balls,
+        COALESCE(b.fours, 0) AS fours,
+        COALESCE(b.sixes, 0) AS sixes,
+        COALESCE(b.outs, 0) AS outs,
+        COALESCE(b.innings, 0) AS batting_innings,
+        COALESCE(b.fifties, 0) AS fifties,
+
+        COALESCE(w.wickets, 0) AS wickets,
+        COALESCE(w.three_fers, 0) AS three_fers,
+        COALESCE(w.bowling_balls, 0) AS bowling_balls,
+        COALESCE(w.runs_conceded, 0) AS runs_conceded,
+        COALESCE(w.innings, 0) AS bowling_innings,
+        COALESCE(w.dot_balls, 0) AS dot_balls,
+
+        bf.wickets AS best_bowling_wickets,
+        bf.runs AS best_bowling_runs,
+        bf.overs AS best_bowling_overs
+
+    FROM players p
+
+    JOIN teams t
+        ON t.id = p.team_id
+
+    LEFT JOIN batting b
+        ON b.player_id = p.id
+
+    LEFT JOIN bowling w
+        ON w.player_id = p.id
+
+    LEFT JOIN bowling_figures bf
+        ON bf.player_id = p.id
+        AND bf.figure_rank = 1
 
     WHERE t.tournament_id = %s
 
     ORDER BY runs DESC, wickets DESC
-
     """
 
     rows = fetch_all(
@@ -131,49 +132,81 @@ def get_player_statistics(tournament_id):
         (
             tournament_id,
             tournament_id,
+            tournament_id,
             tournament_id
         )
     )
-
-    # ======================================
-    # CALCULATE DERIVED STATISTICS
-    # ======================================
 
     for player in rows:
 
         # Batting average
         player["average"] = (
-            round(
-                player["runs"] / player["outs"],
-                2
-            )
-            if player["outs"] else None
+            round(player["runs"] / player["outs"], 2)
+            if player["outs"] > 0 else None
         )
 
         # Batting strike rate
         player["strike_rate"] = (
-            round(
-                player["runs"] * 100 / player["balls"],
-                2
-            )
-            if player["balls"] else 0
+            round(player["runs"] * 100 / player["balls"], 2)
+            if player["balls"] > 0 else 0
         )
 
-        # Total overs bowled in cricket notation
+        # Boundary count
+        player["boundaries"] = (
+            player["fours"] + player["sixes"]
+        )
+
+        # Balls per boundary
+        player["balls_per_boundary"] = (
+            round(
+                player["balls"] / player["boundaries"],
+                2
+            )
+            if player["boundaries"] > 0 else None
+        )
+
+        # Bowling overs in cricket notation
         player["bowling_overs"] = (
             f"{player['bowling_balls'] // 6}."
             f"{player['bowling_balls'] % 6}"
         )
 
-        # Overall tournament economy
+        # Bowling economy
         player["economy"] = (
             round(
                 player["runs_conceded"] * 6 /
                 player["bowling_balls"],
                 2
             )
-            if player["bowling_balls"] else 0
+            if player["bowling_balls"] > 0 else 0
         )
+
+        # Bowling average
+        player["bowling_average"] = (
+            round(
+                player["runs_conceded"] / player["wickets"],
+                2
+            )
+            if player["wickets"] > 0 else None
+        )
+
+        # Bowling strike rate
+        player["bowling_strike_rate"] = (
+            round(
+                player["bowling_balls"] / player["wickets"],
+                2
+            )
+            if player["wickets"] > 0 else None
+        )
+
+        # Best individual bowling figures
+        if player["best_bowling_wickets"] is not None:
+            player["best_bowling_figures"] = (
+                f"{player['best_bowling_wickets']}/"
+                f"{player['best_bowling_runs']}"
+            )
+        else:
+            player["best_bowling_figures"] = "—"
 
     return rows
 
@@ -185,31 +218,19 @@ def get_player_statistics(tournament_id):
 def get_cap_leaders(tournament_id):
 
     orange_query = """
-
         WITH player_runs AS (
-
             SELECT
                 p.id,
                 p.name AS player,
                 t.name AS team,
-
                 SUM(bp.runs)::INTEGER AS total_runs,
-
                 COUNT(DISTINCT bp.innings_id)::INTEGER AS innings
 
             FROM batting_performances bp
-
-            JOIN players p
-                ON p.id = bp.player_id
-
-            JOIN teams t
-                ON t.id = p.team_id
-
-            JOIN innings i
-                ON i.id = bp.innings_id
-
-            JOIN matches m
-                ON m.id = i.match_id
+            JOIN players p ON p.id = bp.player_id
+            JOIN teams t ON t.id = p.team_id
+            JOIN innings i ON i.id = bp.innings_id
+            JOIN matches m ON m.id = i.match_id
 
             WHERE m.tournament_id = %s
 
@@ -217,13 +238,10 @@ def get_cap_leaders(tournament_id):
         ),
 
         ranked AS (
-
             SELECT *,
-
                 DENSE_RANK() OVER (
                     ORDER BY total_runs DESC
                 ) AS position
-
             FROM player_runs
         )
 
@@ -231,35 +249,22 @@ def get_cap_leaders(tournament_id):
         FROM ranked
         WHERE position = 1
         ORDER BY player
-
     """
 
     purple_query = """
-
         WITH player_wickets AS (
-
             SELECT
                 p.id,
                 p.name AS player,
                 t.name AS team,
-
                 SUM(bw.wickets)::INTEGER AS total_wickets,
-
                 COUNT(DISTINCT bw.innings_id)::INTEGER AS innings
 
             FROM bowling_performances bw
-
-            JOIN players p
-                ON p.id = bw.player_id
-
-            JOIN teams t
-                ON t.id = p.team_id
-
-            JOIN innings i
-                ON i.id = bw.innings_id
-
-            JOIN matches m
-                ON m.id = i.match_id
+            JOIN players p ON p.id = bw.player_id
+            JOIN teams t ON t.id = p.team_id
+            JOIN innings i ON i.id = bw.innings_id
+            JOIN matches m ON m.id = i.match_id
 
             WHERE m.tournament_id = %s
 
@@ -267,13 +272,10 @@ def get_cap_leaders(tournament_id):
         ),
 
         ranked AS (
-
             SELECT *,
-
                 DENSE_RANK() OVER (
                     ORDER BY total_wickets DESC
                 ) AS position
-
             FROM player_wickets
         )
 
@@ -281,20 +283,10 @@ def get_cap_leaders(tournament_id):
         FROM ranked
         WHERE position = 1
         ORDER BY player
-
     """
 
-    orange_cap = fetch_all(
-        orange_query,
-        (tournament_id,)
-    )
-
-    purple_cap = fetch_all(
-        purple_query,
-        (tournament_id,)
-    )
-
-    # Do not award caps when there are no achievements.
+    orange_cap = fetch_all(orange_query, (tournament_id,))
+    purple_cap = fetch_all(purple_query, (tournament_id,))
 
     orange_cap = [
         p for p in orange_cap
@@ -314,7 +306,6 @@ def get_cap_leaders(tournament_id):
 # ==========================================
 
 def get_match_statistics(tournament_id):
-    """Return tournament-level match records using the existing schema."""
 
     rows = fetch_all(
         """
@@ -330,12 +321,17 @@ def get_match_statistics(tournament_id):
             i.runs,
             i.wickets,
             i.overs
+
         FROM matches m
+
         JOIN innings i
             ON i.match_id = m.id
+
         JOIN teams t
             ON t.id = i.batting_team_id
+
         WHERE m.tournament_id = %s
+
         ORDER BY m.id, i.innings_number
         """,
         (tournament_id,)
@@ -344,6 +340,7 @@ def get_match_statistics(tournament_id):
     matches = {}
 
     for row in rows:
+
         match_id = row["match_id"]
 
         if match_id not in matches:
@@ -371,8 +368,7 @@ def get_match_statistics(tournament_id):
     totals_150_by_team = {}
 
     for match in matches.values():
-        # SQL orders rows by match ID and innings_number, so this
-        # list preserves the actual first-innings / second-innings order.
+
         innings = match["innings"]
 
         if len(innings) != 2:
@@ -387,37 +383,38 @@ def get_match_statistics(tournament_id):
             "result": match["result"]
         }
 
-        team_totals.append({
-            **common,
-            "team": first["team"],
-            "runs": first["runs"],
-            "wickets": first["wickets"],
-            "overs": first["overs"],
-            "opponent": second["team"]
-        })
+        for current, opponent in (
+            (first, second),
+            (second, first)
+        ):
 
-        team_totals.append({
-            **common,
-            "team": second["team"],
-            "runs": second["runs"],
-            "wickets": second["wickets"],
-            "overs": second["overs"],
-            "opponent": first["team"]
-        })
+            team_totals.append({
+                **common,
+                "team": current["team"],
+                "runs": current["runs"],
+                "wickets": current["wickets"],
+                "overs": current["overs"],
+                "opponent": opponent["team"]
+            })
 
-        for innings_item in (first, second):
-            if innings_item["runs"] >= 150:
-                team_name = innings_item["team"]
-                if team_name not in totals_150_by_team:
-                    totals_150_by_team[team_name] = {
-                        "team": team_name,
+        for item in (first, second):
+
+            if item["runs"] >= 150:
+
+                name = item["team"]
+
+                if name not in totals_150_by_team:
+                    totals_150_by_team[name] = {
+                        "team": name,
                         "total_150_plus": 0,
                         "highest_total": 0
                     }
-                totals_150_by_team[team_name]["total_150_plus"] += 1
-                totals_150_by_team[team_name]["highest_total"] = max(
-                    totals_150_by_team[team_name]["highest_total"],
-                    innings_item["runs"]
+
+                totals_150_by_team[name]["total_150_plus"] += 1
+
+                totals_150_by_team[name]["highest_total"] = max(
+                    totals_150_by_team[name]["highest_total"],
+                    item["runs"]
                 )
 
         match_aggregates.append({
@@ -431,12 +428,11 @@ def get_match_statistics(tournament_id):
             "aggregate": first["runs"] + second["runs"]
         })
 
-        # A successful chase is a win by the team batting second.
         if (
-            match["winner_id"] is not None
-            and match["winner_id"] == second["team_id"]
+            match["winner_id"] == second["team_id"]
             and second["runs"] > first["runs"]
         ):
+
             successful_chases.append({
                 **common,
                 "team": second["team"],
@@ -447,12 +443,11 @@ def get_match_statistics(tournament_id):
                 "overs": second["overs"]
             })
 
-        # A victory by runs is recorded only when the team batting first wins.
         if (
-            match["winner_id"] is not None
-            and match["winner_id"] == first["team_id"]
+            match["winner_id"] == first["team_id"]
             and first["runs"] > second["runs"]
         ):
+
             victories_by_runs.append({
                 **common,
                 "winner": first["team"],
@@ -463,14 +458,29 @@ def get_match_statistics(tournament_id):
             })
 
     def leaders(records, value_key, reverse=True):
+
         if not records:
             return []
-        best_value = (max if reverse else min)(
+
+        best_value = (
+            max if reverse else min
+        )(
             record[value_key] for record in records
         )
+
         return sorted(
-            [r for r in records if r[value_key] == best_value],
-            key=lambda r: (str(r.get("team") or r.get("winner") or "").lower(), r["match_id"])
+            [
+                r for r in records
+                if r[value_key] == best_value
+            ],
+            key=lambda r: (
+                str(
+                    r.get("team")
+                    or r.get("winner")
+                    or ""
+                ).lower(),
+                r["match_id"]
+            )
         )
 
     most_150_totals = sorted(
@@ -484,11 +494,17 @@ def get_match_statistics(tournament_id):
 
     return {
         "highest_team_total": leaders(team_totals, "runs"),
-        "lowest_team_total": leaders(team_totals, "runs", reverse=False),
-        # Rank by target successfully chased, not the final score
-        # (a chasing side may score extra runs after reaching the target).
-        "highest_successful_chase": leaders(successful_chases, "target"),
-        "biggest_victory_by_runs": leaders(victories_by_runs, "margin"),
-        "highest_scoring_match": leaders(match_aggregates, "aggregate"),
+        "lowest_team_total": leaders(
+            team_totals, "runs", reverse=False
+        ),
+        "highest_successful_chase": leaders(
+            successful_chases, "target"
+        ),
+        "biggest_victory_by_runs": leaders(
+            victories_by_runs, "margin"
+        ),
+        "highest_scoring_match": leaders(
+            match_aggregates, "aggregate"
+        ),
         "most_150_plus_totals": most_150_totals
     }

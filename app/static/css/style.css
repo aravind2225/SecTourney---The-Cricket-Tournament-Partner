@@ -2073,3 +2073,69 @@ th {
     }
 
 }
+
+/* ==========================================
+   BATTING AND BOWLING STATISTICS NAVIGATION
+========================================== */
+
+.stats-navigation {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin: 22px 0 35px;
+}
+
+.stats-nav-group {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.stats-nav-label {
+    font-size: 15px;
+    font-weight: 800;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    letter-spacing: 0.5px;
+}
+
+.stats-nav-label span {
+    font-size: 19px;
+}
+
+.stats-nav-group .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    transition: 0.2s ease;
+}
+
+.stats-nav-group .tabs a {
+    white-space: nowrap;
+    transition: 0.2s ease;
+}
+
+.stats-nav-group .tabs a:hover {
+    background-color: #11294C;
+    color:white;
+}
+/* Mobile responsiveness */
+
+@media (max-width: 768px) {
+
+    .stats-navigation {
+        gap: 18px;
+    }
+
+    .stats-nav-group .tabs {
+        gap: 7px;
+    }
+
+    .stats-nav-group .tabs a {
+        font-size: 13px;
+        padding: 9px 12px;
+    }
+
+}
