@@ -67,6 +67,10 @@
                     Player Statistics
                 </a>
 
+                <a href="{{ url_for('stats.match_statistics', tournament_id=tournament.id) }}">
+                    Match Statistics
+                </a>
+
                 <a href="{{ url_for('squad.squads', tournament_id=tournament.id) }}">
                     Team Squads
                 </a>

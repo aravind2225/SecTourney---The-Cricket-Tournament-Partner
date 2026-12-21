@@ -42,7 +42,6 @@
 
     {% endfor %}
 
-    <a href="#match-statistics">Match Statistics</a>
 
 </div>
 
@@ -189,135 +188,10 @@
 
 
 <!-- ===================================== -->
-<!-- MATCH STATISTICS -->
-<!-- ===================================== -->
-
-<div class="section-heading" id="match-statistics">
-    <h2>Match Statistics</h2>
-    <p class="muted">Tournament records calculated from the two innings saved for each match.</p>
-</div>
-
-<div class="tabs match-statistics-tabs">
-    <a href="#highest-team-total">Highest Team Total</a>
-    <a href="#lowest-team-total">Lowest Team Total</a>
-    <a href="#highest-successful-chase">Highest Successful Chase</a>
-    <a href="#biggest-victory-runs">Biggest Victory by Runs</a>
-    <a href="#highest-scoring-match">Highest Scoring Match</a>
-    <a href="#most-150-totals">Most 150+ Team Totals</a>
-</div>
-
-{% set match_sections = [
-('Highest Team Total', 'highest-team-total', 'highest_team_total'),
-('Lowest Team Total', 'lowest-team-total', 'lowest_team_total'),
-('Highest Successful Chase', 'highest-successful-chase', 'highest_successful_chase'),
-('Biggest Victory by Runs', 'biggest-victory-runs', 'biggest_victory_by_runs'),
-('Highest Scoring Match (Two-Innings Aggregate)', 'highest-scoring-match', 'highest_scoring_match'),
-('Most 150+ Team Totals', 'most-150-totals', 'most_150_plus_totals')
-] %}
-
-{% for title, section_id, key in match_sections %}
-<div class="section-heading match-record-heading" id="{{ section_id }}">
-    <h3>{{ title }}</h3>
-</div>
-
-<div class="panel table-container">
-    <table>
-        <thead>
-            {% if key in ['highest_team_total', 'lowest_team_total'] %}
-            <tr>
-                <th>#</th>
-                <th>Team</th>
-                <th>Score</th>
-                <th>Opponent</th>
-                <th>Date</th>
-                <th>Result</th>
-            </tr>
-            {% elif key == 'highest_successful_chase' %}
-            <tr>
-                <th>#</th>
-                <th>Chasing Team</th>
-                <th>Score</th>
-                <th>Target</th>
-                <th>Opponent</th>
-                <th>Date</th>
-            </tr>
-            {% elif key == 'biggest_victory_by_runs' %}
-            <tr>
-                <th>#</th>
-                <th>Winner</th>
-                <th>Margin</th>
-                <th>Score</th>
-                <th>Opponent</th>
-                <th>Date</th>
-            </tr>
-            {% elif key == 'highest_scoring_match' %}
-            <tr>
-                <th>#</th>
-                <th>Match</th>
-                <th>First Innings</th>
-                <th>Second Innings</th>
-                <th>Aggregate</th>
-                <th>Date</th>
-            </tr>
-            {% else %}
-            <tr>
-                <th>#</th>
-                <th>Team</th>
-                <th>150+ Totals</th>
-                <th>Highest Total</th>
-            </tr>
-            {% endif %}
-        </thead>
-        <tbody>
-            {% for record in match_statistics[key] %}
-            <tr>
-                <td>{{ loop.index }}</td>
-                {% if key in ['highest_team_total', 'lowest_team_total'] %}
-                <td><strong>{{ record.team }}</strong></td>
-                <td>{{ record.runs }}/{{ record.wickets }} ({{ record.overs }})</td>
-                <td>{{ record.opponent }}</td>
-                <td>{{ record.match_date or '—' }}</td>
-                <td>{{ record.result or '—' }}</td>
-                {% elif key == 'highest_successful_chase' %}
-                <td><strong>{{ record.team }}</strong></td>
-                <td>{{ record.runs }}/{{ record.wickets }} ({{ record.overs }})</td>
-                <td>{{ record.target }}</td>
-                <td>{{ record.opponent }}</td>
-                <td>{{ record.match_date or '—' }}</td>
-                {% elif key == 'biggest_victory_by_runs' %}
-                <td><strong>{{ record.winner }}</strong></td>
-                <td>{{ record.margin }} runs</td>
-                <td>{{ record.winner_runs }} vs {{ record.opponent_runs }}</td>
-                <td>{{ record.opponent }}</td>
-                <td>{{ record.match_date or '—' }}</td>
-                {% elif key == 'highest_scoring_match' %}
-                <td><strong>{{ record.team1 }} vs {{ record.team2 }}</strong></td>
-                <td>{{ record.team1_runs }}/{{ record.team1_wickets }}</td>
-                <td>{{ record.team2_runs }}/{{ record.team2_wickets }}</td>
-                <td><strong>{{ record.aggregate }}</strong></td>
-                <td>{{ record.match_date or '—' }}</td>
-                {% else %}
-                <td><strong>{{ record.team }}</strong></td>
-                <td>{{ record.total_150_plus }}</td>
-                <td>{{ record.highest_total }}</td>
-                {% endif %}
-            </tr>
-            {% else %}
-            <tr>
-                <td colspan="6" class="empty">No match records available yet.</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-</div>
-{% endfor %}
-
-
-<!-- ===================================== -->
 <!-- ADVANCED BATTING STATISTICS -->
 <!-- ===================================== -->
 
-<!-- <div class="section-heading">
+<div class="section-heading">
 
     <h2>Advanced Batting Statistics</h2>
 
@@ -399,7 +273,7 @@
 
     </table>
 
-</div> -->
+</div>
 
 
 <!-- ===================================== -->

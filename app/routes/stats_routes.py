@@ -76,10 +76,6 @@ def statistics(tournament_id):
         tournament_id
     )
 
-    match_statistics = get_match_statistics(
-        tournament_id
-    )
-
     # ======================================
     # MOST RUNS
     # ======================================
@@ -209,6 +205,32 @@ def statistics(tournament_id):
     return render_template(
         "statistics.html",
         tournament=tournament,
-        categories=categories,
+        categories=categories
+    )
+
+
+# ==========================================
+# MATCH STATISTICS
+# ==========================================
+
+@stats_bp.route(
+    "/tournament/<int:tournament_id>/match-statistics"
+)
+@login_required
+def match_statistics(tournament_id):
+
+    tournament = get_owned_tournament(
+        tournament_id
+    )
+
+    if not tournament:
+        flash("Tournament access denied.", "danger")
+        return redirect(url_for("tournament.index"))
+
+    match_statistics = get_match_statistics(tournament_id)
+
+    return render_template(
+        "match_statistics.html",
+        tournament=tournament,
         match_statistics=match_statistics
     )
