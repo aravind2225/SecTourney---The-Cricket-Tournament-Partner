@@ -307,3 +307,188 @@ def get_cap_leaders(tournament_id):
     ]
 
     return orange_cap, purple_cap
+
+
+# ==========================================
+# MATCH STATISTICS / TOURNAMENT RECORDS
+# ==========================================
+
+def get_match_statistics(tournament_id):
+    """Return tournament-level match records using the existing schema."""
+
+    rows = fetch_all(
+        """
+        SELECT
+            m.id AS match_id,
+            m.match_date,
+            m.venue,
+            m.result,
+            m.winner_id,
+            i.innings_number,
+            i.batting_team_id,
+            t.name AS batting_team,
+            i.runs,
+            i.wickets,
+            i.overs
+        FROM matches m
+        JOIN innings i
+            ON i.match_id = m.id
+        JOIN teams t
+            ON t.id = i.batting_team_id
+        WHERE m.tournament_id = %s
+        ORDER BY m.id, i.innings_number
+        """,
+        (tournament_id,)
+    )
+
+    matches = {}
+
+    for row in rows:
+        match_id = row["match_id"]
+
+        if match_id not in matches:
+            matches[match_id] = {
+                "match_id": match_id,
+                "match_date": row["match_date"],
+                "venue": row["venue"],
+                "result": row["result"],
+                "winner_id": row["winner_id"],
+                "innings": []
+            }
+
+        matches[match_id]["innings"].append({
+            "team_id": row["batting_team_id"],
+            "team": row["batting_team"],
+            "runs": int(row["runs"] or 0),
+            "wickets": int(row["wickets"] or 0),
+            "overs": row["overs"] or "0.0"
+        })
+
+    team_totals = []
+    successful_chases = []
+    victories_by_runs = []
+    match_aggregates = []
+    totals_150_by_team = {}
+
+    for match in matches.values():
+        # SQL orders rows by match ID and innings_number, so this
+        # list preserves the actual first-innings / second-innings order.
+        innings = match["innings"]
+
+        if len(innings) != 2:
+            continue
+
+        first, second = innings
+
+        common = {
+            "match_id": match["match_id"],
+            "match_date": match["match_date"],
+            "venue": match["venue"],
+            "result": match["result"]
+        }
+
+        team_totals.append({
+            **common,
+            "team": first["team"],
+            "runs": first["runs"],
+            "wickets": first["wickets"],
+            "overs": first["overs"],
+            "opponent": second["team"]
+        })
+
+        team_totals.append({
+            **common,
+            "team": second["team"],
+            "runs": second["runs"],
+            "wickets": second["wickets"],
+            "overs": second["overs"],
+            "opponent": first["team"]
+        })
+
+        for innings_item in (first, second):
+            if innings_item["runs"] >= 150:
+                team_name = innings_item["team"]
+                if team_name not in totals_150_by_team:
+                    totals_150_by_team[team_name] = {
+                        "team": team_name,
+                        "total_150_plus": 0,
+                        "highest_total": 0
+                    }
+                totals_150_by_team[team_name]["total_150_plus"] += 1
+                totals_150_by_team[team_name]["highest_total"] = max(
+                    totals_150_by_team[team_name]["highest_total"],
+                    innings_item["runs"]
+                )
+
+        match_aggregates.append({
+            **common,
+            "team1": first["team"],
+            "team1_runs": first["runs"],
+            "team1_wickets": first["wickets"],
+            "team2": second["team"],
+            "team2_runs": second["runs"],
+            "team2_wickets": second["wickets"],
+            "aggregate": first["runs"] + second["runs"]
+        })
+
+        # A successful chase is a win by the team batting second.
+        if (
+            match["winner_id"] is not None
+            and match["winner_id"] == second["team_id"]
+            and second["runs"] > first["runs"]
+        ):
+            successful_chases.append({
+                **common,
+                "team": second["team"],
+                "opponent": first["team"],
+                "target": first["runs"] + 1,
+                "runs": second["runs"],
+                "wickets": second["wickets"],
+                "overs": second["overs"]
+            })
+
+        # A victory by runs is recorded only when the team batting first wins.
+        if (
+            match["winner_id"] is not None
+            and match["winner_id"] == first["team_id"]
+            and first["runs"] > second["runs"]
+        ):
+            victories_by_runs.append({
+                **common,
+                "winner": first["team"],
+                "opponent": second["team"],
+                "margin": first["runs"] - second["runs"],
+                "winner_runs": first["runs"],
+                "opponent_runs": second["runs"]
+            })
+
+    def leaders(records, value_key, reverse=True):
+        if not records:
+            return []
+        best_value = (max if reverse else min)(
+            record[value_key] for record in records
+        )
+        return sorted(
+            [r for r in records if r[value_key] == best_value],
+            key=lambda r: (str(r.get("team") or r.get("winner") or "").lower(), r["match_id"])
+        )
+
+    most_150_totals = sorted(
+        totals_150_by_team.values(),
+        key=lambda item: (
+            -item["total_150_plus"],
+            -item["highest_total"],
+            item["team"].lower()
+        )
+    )
+
+    return {
+        "highest_team_total": leaders(team_totals, "runs"),
+        "lowest_team_total": leaders(team_totals, "runs", reverse=False),
+        # Rank by target successfully chased, not the final score
+        # (a chasing side may score extra runs after reaching the target).
+        "highest_successful_chase": leaders(successful_chases, "target"),
+        "biggest_victory_by_runs": leaders(victories_by_runs, "margin"),
+        "highest_scoring_match": leaders(match_aggregates, "aggregate"),
+        "most_150_plus_totals": most_150_totals
+    }

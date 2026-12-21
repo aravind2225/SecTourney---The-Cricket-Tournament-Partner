@@ -9,7 +9,10 @@ from flask import (
 
 from app.services.points_service import get_points_table
 
-from app.services.stats_service import get_player_statistics
+from app.services.stats_service import (
+    get_player_statistics,
+    get_match_statistics
+)
 
 from app.services.auth_service import (
     login_required,
@@ -70,6 +73,10 @@ def statistics(tournament_id):
         return redirect(url_for("tournament.index"))
 
     stats = get_player_statistics(
+        tournament_id
+    )
+
+    match_statistics = get_match_statistics(
         tournament_id
     )
 
@@ -202,5 +209,6 @@ def statistics(tournament_id):
     return render_template(
         "statistics.html",
         tournament=tournament,
-        categories=categories
+        categories=categories,
+        match_statistics=match_statistics
     )
