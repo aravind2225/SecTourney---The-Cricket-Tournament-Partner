@@ -8,7 +8,7 @@
     <title>SecTourney | Cricket Tournament Management Platform</title>
 
     <meta name="description"
-        content="Create cricket tournaments, upload Cricheroes scorecards, automatically calculate points tables, player statistics and tournament leaders with SecTourney.">
+        content="Manage cricket tournaments with SecTourney. Upload Cricheroes scorecards, maintain team squads, calculate points tables, explore detailed batting and bowling leaderboards, and track tournament match records.">
 
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
@@ -86,9 +86,9 @@
 
                 Your entire cricket tournament, managed in one place.
 
-                Upload match scorecards, automatically generate
-                points tables, track player performances and
-                celebrate your tournament champions.
+                Upload Cricheroes scorecards, manage match results,
+                follow team standings and explore detailed batting,
+                bowling and match-record analytics — all in one place.
 
             </p>
 
@@ -216,116 +216,59 @@
         <div class="landing-feature-grid">
 
             <article class="landing-feature-card">
-
-                <div class="feature-icon green-icon">
-                    📄
-                </div>
-
+                <div class="feature-icon green-icon">📄</div>
                 <h3>Smart Scorecard Upload</h3>
-
-                <p>
-                    Upload Cricheroes match scorecard PDFs.
-                    Extract innings, squads, batting and bowling
-                    performances automatically.
-                </p>
-
+                <p>Upload Cricheroes match scorecard PDFs and extract match details, innings, team squads, batting figures and bowling performances for review.</p>
                 <span class="feature-number">01</span>
-
             </article>
 
-
             <article class="landing-feature-card">
-
-                <div class="feature-icon blue-icon">
-                    🏆
-                </div>
-
-                <h3>Automatic Match Results</h3>
-
-                <p>
-                    Keep every match result organized.
-                    Track participating teams, winners,
-                    scores and match details.
-                </p>
-
+                <div class="feature-icon blue-icon">🏆</div>
+                <h3>Complete Match Management</h3>
+                <p>Save match results, participating teams, winners, innings scores and scorecard details. Keep every tournament match organized.</p>
                 <span class="feature-number">02</span>
-
             </article>
 
-
             <article class="landing-feature-card">
-
-                <div class="feature-icon purple-icon">
-                    📊
-                </div>
-
+                <div class="feature-icon purple-icon">📊</div>
                 <h3>Dynamic Points Table</h3>
-
-                <p>
-                    Automatically calculate matches played,
-                    wins, losses, ties, points and net
-                    standings from saved match results.
-                </p>
-
+                <p>Automatically calculate matches played, wins, losses, ties, no-results, points and net run rate from saved match results.</p>
                 <span class="feature-number">03</span>
-
             </article>
 
-
             <article class="landing-feature-card">
-
-                <div class="feature-icon orange-icon">
-                    🏏
-                </div>
-
-                <h3>Orange Cap</h3>
-
-                <p>
-                    Identify the leading run scorer
-                    throughout the tournament and
-                    track their batting achievements.
-                </p>
-
+                <div class="feature-icon orange-icon">🏏</div>
+                <h3>Detailed Batting Statistics</h3>
+                <p>Track runs, fours, sixes, fifties, batting average, strike rate and balls per boundary with qualification-based leaderboards.</p>
                 <span class="feature-number">04</span>
-
             </article>
 
-
             <article class="landing-feature-card">
-
-                <div class="feature-icon purple-icon">
-                    🎯
-                </div>
-
-                <h3>Purple Cap</h3>
-
-                <p>
-                    Track the leading wicket-taker
-                    and celebrate outstanding bowling
-                    performances.
-                </p>
-
+                <div class="feature-icon purple-icon">🎯</div>
+                <h3>Detailed Bowling Statistics</h3>
+                <p>Compare wickets, 3-fers, dot balls, economy, bowling average, bowling strike rate and best individual bowling figures.</p>
                 <span class="feature-number">05</span>
-
             </article>
 
+            <article class="landing-feature-card">
+                <div class="feature-icon blue-icon">📈</div>
+                <h3>Tournament Match Records</h3>
+                <p>Discover the highest and lowest team totals, biggest successful chase, biggest victory by runs, highest-scoring match and most 150-plus totals.</p>
+                <span class="feature-number">06</span>
+            </article>
 
             <article class="landing-feature-card">
+                <div class="feature-icon orange-icon">🥇</div>
+                <h3>Orange Cap &amp; Purple Cap</h3>
+                <p>Recognize the tournament's leading run scorer and leading wicket-taker with automatically calculated cap leaders.</p>
+                <span class="feature-number">07</span>
+            </article>
 
-                <div class="feature-icon green-icon">
-                    👥
-                </div>
-
-                <h3>Team Squads</h3>
-
-                <p>
-                    Automatically build team squads
-                    from uploaded scorecards and
-                    maintain player identities.
-                </p>
-
-                <span class="feature-number">06</span>
-
+            <article class="landing-feature-card">
+                <div class="feature-icon green-icon">👥</div>
+                <h3>Team Squads &amp; Player Records</h3>
+                <p>Build team squads from uploaded scorecards, maintain player identities and view player performances across the tournament.</p>
+                <span class="feature-number">08</span>
             </article>
 
         </div>
@@ -358,30 +301,14 @@
 
             <div class="statistics-list">
 
-                <div>
-                    <span class="stat-check">✓</span>
-                    Most Runs
-                </div>
-
-                <div>
-                    <span class="stat-check">✓</span>
-                    Most Fours
-                </div>
-
-                <div>
-                    <span class="stat-check">✓</span>
-                    Most Sixes
-                </div>
-
-                <div>
-                    <span class="stat-check">✓</span>
-                    Most Wickets
-                </div>
-
-                <div>
-                    <span class="stat-check">✓</span>
-                    Most 3-Fers
-                </div>
+                <div><span class="stat-check">✓</span> Batting: Runs, Boundaries &amp; 50s</div>
+                <div><span class="stat-check">✓</span> Batting Average &amp; Strike Rate</div>
+                <div><span class="stat-check">✓</span> Balls per Boundary</div>
+                <div><span class="stat-check">✓</span> Bowling: Wickets &amp; 3-Fers</div>
+                <div><span class="stat-check">✓</span> Dot Balls &amp; Economy</div>
+                <div><span class="stat-check">✓</span> Bowling Average &amp; Strike Rate</div>
+                <div><span class="stat-check">✓</span> Best Bowling Figures</div>
+                <div><span class="stat-check">✓</span> Match Records &amp; Team Totals</div>
 
             </div>
 
@@ -437,23 +364,23 @@
             <div class="preview-stat-grid">
 
                 <div>
-                    <strong>RUNS</strong>
+                    <strong>AVERAGE</strong>
                     <span>Batting</span>
                 </div>
 
                 <div>
-                    <strong>4s / 6s</strong>
-                    <span>Boundaries</span>
+                    <strong>STRIKE RATE</strong>
+                    <span>Batting</span>
                 </div>
 
                 <div>
-                    <strong>WICKETS</strong>
+                    <strong>ECONOMY</strong>
                     <span>Bowling</span>
                 </div>
 
                 <div>
-                    <strong>3-FERS</strong>
-                    <span>Milestones</span>
+                    <strong>BEST FIGURES</strong>
+                    <span>Bowling</span>
                 </div>
 
             </div>
@@ -548,11 +475,11 @@
 
                 <span class="workflow-number">STEP 04</span>
 
-                <h3>Track Everything</h3>
+                <h3>Explore Tournament Analytics</h3>
 
                 <p>
-                    View match results, standings,
-                    player statistics and team squads.
+                    Review the points table, batting and bowling leaderboards,
+                    match records, cap leaders and team squads.
                 </p>
 
             </div>
@@ -664,8 +591,8 @@
 
             <p>
                 Your ultimate cricket tournament partner.
-                Manage every match, player and achievement
-                in one place.
+                Manage every match, team, player performance,
+                leaderboard and tournament record in one place.
             </p>
 
         </div>
