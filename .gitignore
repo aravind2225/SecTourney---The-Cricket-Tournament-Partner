@@ -5,3 +5,4 @@ __pycache__/
 database/
 app.py
 .vscode/
+tests/
