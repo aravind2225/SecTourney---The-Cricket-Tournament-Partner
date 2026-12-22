@@ -83,7 +83,7 @@ def statistics(tournament_id):
     # Most Wickets
     most_wickets = sorted(
         [p for p in stats if p["wickets"] > 0],
-        key=lambda x: (-x["wickets"], x["player"].lower())
+        key=lambda x: (-x["wickets"], x["bowling_average"], x["player"].lower())
     )[:10]
 
     # Most 3-Fers
