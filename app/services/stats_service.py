@@ -258,6 +258,16 @@ def get_cap_leaders(tournament_id):
                 p.name AS player,
                 t.name AS team,
                 SUM(bw.wickets)::INTEGER AS total_wickets,
+                ROUND(
+                    SUM(bw.runs) * 6.0 / NULLIF(
+                        SUM(
+                            FLOOR(bw.overs::NUMERIC) * 6 + 
+                            ROUND((bw.overs::NUMERIC - FLOOR(bw.overs::NUMERIC)) * 10)
+                        ),
+                        0
+                    ),
+                    2
+                ) AS economy,
                 COUNT(DISTINCT bw.innings_id)::INTEGER AS innings
 
             FROM bowling_performances bw
@@ -266,7 +276,7 @@ def get_cap_leaders(tournament_id):
             JOIN innings i ON i.id = bw.innings_id
             JOIN matches m ON m.id = i.match_id
 
-            WHERE m.tournament_id = %s
+            WHERE m.tournament_id = %s AND NULLIF(TRIM(bw.overs), '')::NUMERIC > 0
 
             GROUP BY p.id, p.name, t.name
         ),
@@ -274,7 +284,7 @@ def get_cap_leaders(tournament_id):
         ranked AS (
             SELECT *,
                 DENSE_RANK() OVER (
-                    ORDER BY total_wickets DESC
+                    ORDER BY total_wickets DESC, economy ASC NULLS LAST
                 ) AS position
             FROM player_wickets
         )
