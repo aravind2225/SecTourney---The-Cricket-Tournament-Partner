@@ -66,31 +66,31 @@ def statistics(tournament_id):
     most_runs = sorted(
         [p for p in stats if p["runs"] > 0],
         key=lambda x: (-x["runs"], x["player"].lower())
-    )
+    )[:10]
 
     # Most Fours
     most_fours = sorted(
         [p for p in stats if p["fours"] > 0],
         key=lambda x: (-x["fours"], x["player"].lower())
-    )
+    )[:10]
 
     # Most Sixes
     most_sixes = sorted(
         [p for p in stats if p["sixes"] > 0],
         key=lambda x: (-x["sixes"], x["player"].lower())
-    )
+    )[:10]
 
     # Most Wickets
     most_wickets = sorted(
         [p for p in stats if p["wickets"] > 0],
         key=lambda x: (-x["wickets"], x["player"].lower())
-    )
+    )[:10]
 
     # Most 3-Fers
     most_three_fers = sorted(
         [p for p in stats if p["three_fers"] > 0],
         key=lambda x: (-x["three_fers"], x["player"].lower())
-    )
+    )[:10]
 
     # Most 50s
     most_50s = sorted(
@@ -100,13 +100,13 @@ def statistics(tournament_id):
             -x["runs"],
             x["player"].lower()
         )
-    )
+    )[:10]
 
     # Most Dot Balls
     most_dot_balls = sorted(
         [p for p in stats if p["dot_balls"] > 0],
         key=lambda x: (-x["dot_balls"], x["player"].lower())
-    )
+    )[:10]
 
     # Best Economy: minimum 6 overs
     best_economy = sorted(
@@ -119,7 +119,7 @@ def statistics(tournament_id):
             -x["wickets"],
             x["player"].lower()
         )
-    )
+    )[:10]
 
     # ======================================
     # NEW BATTING STATISTICS
@@ -137,7 +137,7 @@ def statistics(tournament_id):
             -x["runs"],
             x["player"].lower()
         )
-    )
+    )[:10]
 
     # Best Batting Strike Rate: minimum 30 balls
     best_batting_strike_rate = sorted(
@@ -150,7 +150,7 @@ def statistics(tournament_id):
             -x["runs"],
             x["player"].lower()
         )
-    )
+    )[:10]
 
     # Best Balls per Boundary: minimum 30 balls
     # Lower ratio is better.
@@ -165,7 +165,7 @@ def statistics(tournament_id):
             -x["runs"],
             x["player"].lower()
         )
-    )
+    )[:10]
 
     # ======================================
     # NEW BOWLING STATISTICS
@@ -182,7 +182,7 @@ def statistics(tournament_id):
             -x["wickets"],
             x["player"].lower()
         )
-    )
+    )[:10]
 
     # Best Bowling Strike Rate: at least 1 wicket
     best_bowling_strike_rate = sorted(
@@ -195,7 +195,7 @@ def statistics(tournament_id):
             -x["wickets"],
             x["player"].lower()
         )
-    )
+    )[:10]
 
     # Best Bowling Figures:
     # Highest wickets, then lowest runs conceded.
@@ -210,7 +210,7 @@ def statistics(tournament_id):
             x["best_bowling_runs"],
             x["player"].lower()
         )
-    )
+    )[:10]
 
     categories = {
 
