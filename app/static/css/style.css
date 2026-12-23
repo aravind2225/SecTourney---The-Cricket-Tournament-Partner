@@ -93,7 +93,12 @@ p {
 
 .back-link {
     display: block;
-    margin-top: 35px;
+    margin-top: 0px;
+}
+
+.back-link:hover {
+    background: var(--panel2);
+    color: var(--accent);
 }
 
 .main-content {
@@ -849,7 +854,7 @@ th {
 }
 
 .logout-form {
-    margin-top: 25px;
+    margin-top: 0px;
 }
 
 .logout-btn {
@@ -2119,8 +2124,9 @@ th {
 
 .stats-nav-group .tabs a:hover {
     background-color: #11294C;
-    color:white;
+    color: white;
 }
+
 /* Mobile responsiveness */
 
 @media (max-width: 768px) {
