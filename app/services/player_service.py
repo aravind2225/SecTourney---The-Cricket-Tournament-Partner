@@ -31,7 +31,11 @@ def normalize_player_name(name):
 
     name = re.sub(r"\s+", " ", name).strip()
 
-    return re.sub(r"[^a-z0-9]", "", name.casefold())
+    return re.sub(
+        r"[^a-z0-9]",
+        "",
+        name.casefold()
+    )
 
 
 def get_or_create_team(cur, tournament_id, team_name):
@@ -76,13 +80,18 @@ def get_or_create_player(
     wicketkeeper=False
 ):
     """
-    Find or create a player.
+    Find or create a player within a specific team.
 
-    IMPORTANT:
-    A normalized player identity can belong to only
-    one team in a tournament.
+    Player identity is scoped to team_id.
 
-    The tournament_id is obtained from the team itself.
+    Therefore:
+        Veerendra + BROCODE_XI
+        Veerendra + NCF GYM GIANTS
+
+    are treated as separate player records.
+
+    A player record itself can belong to only one team
+    because players.team_id is a single foreign key.
     """
 
     player_name = (player_name or "").strip()
@@ -91,11 +100,19 @@ def get_or_create_player(
     if not normalized_name:
         raise ValueError("Player name cannot be empty.")
 
-    # Get tournament associated with this team.
+    # --------------------------------------------------
+    # 1. Validate team and obtain tournament.
+    # --------------------------------------------------
+
     cur.execute(
         """
-        SELECT id, tournament_id, name
+        SELECT
+            id,
+            tournament_id,
+            name
+
         FROM teams
+
         WHERE id = %s
         """,
         (team_id,)
@@ -109,7 +126,7 @@ def get_or_create_player(
     tournament_id = team["tournament_id"]
 
     # --------------------------------------------------
-    # 1. Search canonical player identity.
+    # 2. Search canonical player name within this team.
     # --------------------------------------------------
 
     cur.execute(
@@ -123,13 +140,13 @@ def get_or_create_player(
 
         FROM players
 
-        WHERE tournament_id = %s
+        WHERE team_id = %s
           AND normalized_name = %s
 
         FOR UPDATE
         """,
         (
-            tournament_id,
+            team_id,
             normalized_name
         )
     )
@@ -137,8 +154,10 @@ def get_or_create_player(
     player = cur.fetchone()
 
     # --------------------------------------------------
-    # 2. Search registered aliases if canonical match
-    #    was not found.
+    # 3. Search aliases within this team only.
+    #
+    # An alias belonging to a player in another team
+    # must not resolve to that other team's player.
     # --------------------------------------------------
 
     if not player:
@@ -157,12 +176,14 @@ def get_or_create_player(
             JOIN player_aliases pa
                 ON pa.player_id = p.id
 
-            WHERE p.tournament_id = %s
+            WHERE p.team_id = %s
+              AND p.tournament_id = %s
               AND pa.normalized_alias = %s
 
             FOR UPDATE OF p
             """,
             (
+                team_id,
                 tournament_id,
                 normalized_name
             )
@@ -178,46 +199,19 @@ def get_or_create_player(
         if len(unique_matches) > 1:
             raise ValueError(
                 f"Player alias '{player_name}' matches "
-                "multiple player records. Resolve the "
-                "existing aliases before uploading."
+                f"multiple players in '{team['name']}'. "
+                "Please resolve the duplicate aliases."
             )
 
         if unique_matches:
             player = next(iter(unique_matches.values()))
 
     # --------------------------------------------------
-    # 3. Existing player found.
+    # 4. Existing player found within the team.
     # --------------------------------------------------
 
     if player:
 
-        if player["team_id"] != team_id:
-
-            cur.execute(
-                """
-                SELECT name
-                FROM teams
-                WHERE id = %s
-                """,
-                (player["team_id"],)
-            )
-
-            previous_team = cur.fetchone()
-
-            previous_team_name = (
-                previous_team["name"]
-                if previous_team
-                else "another team"
-            )
-
-            raise ValueError(
-                f"PLAYER TEAM CONFLICT: '{player_name}' "
-                f"already belongs to '{previous_team_name}'. "
-                f"Cannot register the same player under "
-                f"'{team['name']}' in this tournament."
-            )
-
-        # Update captain and wicketkeeper information.
         cur.execute(
             """
             UPDATE players
@@ -227,6 +221,13 @@ def get_or_create_player(
                 is_wicketkeeper = is_wicketkeeper OR %s
 
             WHERE id = %s
+
+            RETURNING
+                id,
+                team_id,
+                tournament_id,
+                name,
+                normalized_name
             """,
             (
                 bool(captain),
@@ -235,10 +236,15 @@ def get_or_create_player(
             )
         )
 
-        return player
+        return cur.fetchone()
 
     # --------------------------------------------------
-    # 4. Create a new player.
+    # 5. Create a new player within this team.
+    #
+    # The database constraint:
+    # UNIQUE(team_id, normalized_name)
+    #
+    # prevents duplicate identities within the team.
     # --------------------------------------------------
 
     cur.execute(
@@ -253,6 +259,14 @@ def get_or_create_player(
         )
 
         VALUES (%s, %s, %s, %s, %s, %s)
+
+        ON CONFLICT (team_id, normalized_name)
+        DO UPDATE SET
+            is_captain =
+                players.is_captain OR EXCLUDED.is_captain,
+
+            is_wicketkeeper =
+                players.is_wicketkeeper OR EXCLUDED.is_wicketkeeper
 
         RETURNING
             id,
