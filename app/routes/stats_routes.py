@@ -16,7 +16,8 @@ from app.services.stats_service import (
 
 from app.services.auth_service import (
     login_required,
-    get_owned_tournament
+    get_owned_tournament,
+    get_visible_tournament
 )
 
 
@@ -31,7 +32,7 @@ stats_bp = Blueprint("stats", __name__)
 @login_required
 def points(tournament_id):
 
-    tournament = get_owned_tournament(tournament_id)
+    tournament = get_visible_tournament(tournament_id)
 
     if not tournament:
         flash("Tournament access denied.", "danger")
@@ -54,7 +55,7 @@ def points(tournament_id):
 @login_required
 def statistics(tournament_id):
 
-    tournament = get_owned_tournament(tournament_id)
+    tournament = get_visible_tournament(tournament_id)
 
     if not tournament:
         flash("Tournament access denied.", "danger")
@@ -250,7 +251,7 @@ def statistics(tournament_id):
 @login_required
 def match_statistics(tournament_id):
 
-    tournament = get_owned_tournament(tournament_id)
+    tournament = get_visible_tournament(tournament_id)
 
     if not tournament:
         flash("Tournament access denied.", "danger")

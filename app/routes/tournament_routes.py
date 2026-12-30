@@ -20,7 +20,8 @@ from app.services.stats_service import (
 
 from app.services.auth_service import (
     login_required,
-    get_owned_tournament
+    get_owned_tournament,
+    get_visible_tournament
 )
 
 
@@ -62,6 +63,59 @@ def index():
     return render_template(
         "index.html",
         tournaments=tournaments
+    )
+
+# ==========================================
+# DISCOVER ALL TOURNAMENTS
+# ==========================================
+
+@tournament_bp.route("/discover-tournaments")
+@login_required
+def discover_tournaments():
+
+    search_query = request.args.get("q", "").strip()
+
+    tournaments = fetch_all(
+        """
+        SELECT
+            t.id,
+            t.name,
+            t.format,
+            t.overs,
+            u.username AS owner_name,
+            COUNT(DISTINCT m.id)::INTEGER AS match_count,
+            COUNT(DISTINCT tm.id)::INTEGER AS team_count
+
+        FROM tournaments t
+
+        JOIN users u
+            ON u.id = t.user_id
+
+        LEFT JOIN matches m
+            ON m.tournament_id = t.id
+
+        LEFT JOIN teams tm
+            ON tm.tournament_id = t.id
+
+        WHERE (
+            %s = ''
+            OR t.name ILIKE %s
+        )
+
+        GROUP BY t.id, u.username
+
+        ORDER BY t.id DESC
+        """,
+        (
+            search_query,
+            f"%{search_query}%"
+        )
+    )
+
+    return render_template(
+        "discover_tournaments.html",
+        tournaments=tournaments,
+        search_query=search_query
     )
 
 
@@ -158,7 +212,7 @@ def create_tournament():
 @login_required
 def dashboard(tournament_id):
 
-    tournament = get_owned_tournament(
+    tournament = get_visible_tournament(
         tournament_id
     )
 
@@ -200,7 +254,9 @@ def dashboard(tournament_id):
     orange_cap, purple_cap = get_cap_leaders(
         tournament_id
     )
-
+    can_manage = (
+    tournament["user_id"] == session["user_id"]
+    )
     return render_template(
         "dashboard.html",
 
@@ -216,5 +272,6 @@ def dashboard(tournament_id):
 
         orange_cap=orange_cap,
 
-        purple_cap=purple_cap
+        purple_cap=purple_cap,
+        can_manage=can_manage
     )

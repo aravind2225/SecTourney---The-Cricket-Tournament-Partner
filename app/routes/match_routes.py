@@ -24,7 +24,8 @@ from app.services.match_service import save_match
 
 from app.services.auth_service import (
     login_required,
-    get_owned_tournament
+    get_owned_tournament,
+    get_visible_tournament
 )
 
 
@@ -248,7 +249,7 @@ def confirm_match(tournament_id):
 @login_required
 def match_detail(tournament_id, match_id):
 
-    tournament = get_owned_tournament(
+    tournament = get_visible_tournament(
         tournament_id
     )
 

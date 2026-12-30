@@ -2151,3 +2151,76 @@ th {
     }
 
 }
+
+/* ==========================================
+   TOURNAMENT DISCOVERY
+========================================== */
+
+.discovery-cta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 30px;
+}
+
+.discovery-cta h2 {
+    margin-bottom: 8px;
+}
+
+.discovery-cta p {
+    margin: 0;
+    color: var(--text-muted, #9aabc2);
+}
+
+.discovery-panel {
+    margin-bottom: 30px;
+}
+
+.discovery-search-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.discovery-search-row input {
+    flex: 1;
+    min-width: 0;
+}
+
+.discovery-owner {
+    font-size: 0.88rem;
+    color: var(--text-muted, #9aabc2);
+    margin: 12px 0 20px;
+}
+
+.readonly-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 18px;
+    border: 1px solid rgba(52, 211, 153, 0.25);
+    border-radius: 9px;
+    color: #34d399;
+    background: rgba(52, 211, 153, 0.08);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+@media (max-width: 650px) {
+    .discovery-cta {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .discovery-search-row {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .discovery-search-row .btn-primary,
+    .discovery-search-row .btn-secondary {
+        width: 100%;
+        text-align: center;
+    }
+}

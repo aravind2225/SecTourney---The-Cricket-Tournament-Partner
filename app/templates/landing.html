@@ -36,19 +36,19 @@
 
             {% if current_user %}
 
-            <a href="{{ url_for('tournament.index') }}" class="landing-login">
-                My Tournaments
-            </a>
+                <a href="{{ url_for('tournament.index') }}" class="landing-login">
+                    My Tournaments
+                </a>
 
             {% else %}
 
-            <a href="{{ url_for('auth.login') }}" class="landing-login">
-                Login
-            </a>
+                <a href="{{ url_for('auth.login') }}" class="landing-login">
+                    Login
+                </a>
 
-            <a href="{{ url_for('auth.register') }}" class="landing-register">
-                Get Started →
-            </a>
+                <a href="{{ url_for('auth.register') }}" class="landing-register">
+                    Get Started →
+                </a>
 
             {% endif %}
 
@@ -83,34 +83,36 @@
             </h1>
 
             <p class="hero-description">
-
                 Your entire cricket tournament, managed in one place.
 
-                Upload Cricheroes scorecards, manage match results,
-                follow team standings and explore detailed batting,
-                bowling and match-record analytics — all in one place.
-
+                Upload Cricheroes scorecards, automate match records,
+                follow points tables, explore player statistics and
+                discover cricket tournaments created by the SecTourney community.
             </p>
 
             <div class="hero-actions">
 
                 {% if current_user %}
 
-                <a href="{{ url_for('tournament.index') }}" class="hero-primary-btn">
-                    Go to Dashboard
-                    <span>→</span>
-                </a>
+                    <a href="{{ url_for('tournament.index') }}" class="hero-primary-btn">
+                        My Tournaments
+                        <span>→</span>
+                    </a>
+
+                    <a href="{{ url_for('tournament.discover_tournaments') }}" class="hero-secondary-btn">
+                        Discover Tournaments
+                    </a>
 
                 {% else %}
 
-                <a href="{{ url_for('auth.register') }}" class="hero-primary-btn">
-                    Create Your Tournament
-                    <span>→</span>
-                </a>
+                    <a href="{{ url_for('auth.register') }}" class="hero-primary-btn">
+                        Get Started
+                        <span>→</span>
+                    </a>
 
-                <a href="{{ url_for('auth.login') }}" class="hero-secondary-btn">
-                    Login to Account
-                </a>
+                    <a href="{{ url_for('auth.login') }}" class="hero-secondary-btn">
+                        Login to Discover Tournaments
+                    </a>
 
                 {% endif %}
 
@@ -119,6 +121,7 @@
             <div class="hero-trust">
                 <span>✓</span> Automated Scorecard Processing
                 <span>✓</span> Complete Tournament Analytics
+                <span>✓</span> Community Tournament Discovery
             </div>
 
         </div>
@@ -218,57 +221,76 @@
             <article class="landing-feature-card">
                 <div class="feature-icon green-icon">📄</div>
                 <h3>Smart Scorecard Upload</h3>
-                <p>Upload Cricheroes match scorecard PDFs and extract match details, innings, team squads, batting figures and bowling performances for review.</p>
+                <p>Upload Cricheroes match scorecard PDFs and extract match details, innings, team squads, batting
+                    figures and bowling performances for review.</p>
                 <span class="feature-number">01</span>
             </article>
 
             <article class="landing-feature-card">
                 <div class="feature-icon blue-icon">🏆</div>
                 <h3>Complete Match Management</h3>
-                <p>Save match results, participating teams, winners, innings scores and scorecard details. Keep every tournament match organized.</p>
+                <p>Save match results, participating teams, winners, innings scores and scorecard details. Keep every
+                    tournament match organized.</p>
                 <span class="feature-number">02</span>
             </article>
 
             <article class="landing-feature-card">
                 <div class="feature-icon purple-icon">📊</div>
                 <h3>Dynamic Points Table</h3>
-                <p>Automatically calculate matches played, wins, losses, ties, no-results, points and net run rate from saved match results.</p>
+                <p>Automatically calculate matches played, wins, losses, ties, no-results, points and net run rate
+                    from saved match results.</p>
                 <span class="feature-number">03</span>
             </article>
 
             <article class="landing-feature-card">
                 <div class="feature-icon orange-icon">🏏</div>
                 <h3>Detailed Batting Statistics</h3>
-                <p>Track runs, fours, sixes, fifties, batting average, strike rate and balls per boundary with qualification-based leaderboards.</p>
+                <p>Track runs, fours, sixes, fifties, batting average, strike rate and balls per boundary with
+                    qualification-based leaderboards.</p>
                 <span class="feature-number">04</span>
             </article>
 
             <article class="landing-feature-card">
                 <div class="feature-icon purple-icon">🎯</div>
                 <h3>Detailed Bowling Statistics</h3>
-                <p>Compare wickets, 3-fers, dot balls, economy, bowling average, bowling strike rate and best individual bowling figures.</p>
+                <p>Compare wickets, 3-fers, dot balls, economy, bowling average, bowling strike rate and best
+                    individual bowling figures.</p>
                 <span class="feature-number">05</span>
             </article>
 
             <article class="landing-feature-card">
                 <div class="feature-icon blue-icon">📈</div>
                 <h3>Tournament Match Records</h3>
-                <p>Discover the highest and lowest team totals, biggest successful chase, biggest victory by runs, highest-scoring match and most 150-plus totals.</p>
+                <p>Discover the highest and lowest team totals, biggest successful chase, biggest victory by runs,
+                    highest-scoring match and most 150-plus totals.</p>
                 <span class="feature-number">06</span>
             </article>
 
             <article class="landing-feature-card">
                 <div class="feature-icon orange-icon">🥇</div>
                 <h3>Orange Cap &amp; Purple Cap</h3>
-                <p>Recognize the tournament's leading run scorer and leading wicket-taker with automatically calculated cap leaders.</p>
+                <p>Recognize the tournament's leading run scorer and leading wicket-taker with automatically
+                    calculated cap leaders.</p>
                 <span class="feature-number">07</span>
             </article>
 
             <article class="landing-feature-card">
                 <div class="feature-icon green-icon">👥</div>
                 <h3>Team Squads &amp; Player Records</h3>
-                <p>Build team squads from uploaded scorecards, maintain player identities and view player performances across the tournament.</p>
+                <p>Build team squads from uploaded scorecards, maintain player identities and view player performances
+                    across the tournament.</p>
                 <span class="feature-number">08</span>
+            </article>
+
+            <article class="landing-feature-card">
+                <div class="feature-icon green-icon">🔎</div>
+                <h3>Tournament Discovery</h3>
+                <p>
+                    Search tournaments created by the SecTourney community.
+                    Explore their points tables, team squads, match scorecards,
+                    player leaderboards and tournament records in read-only mode.
+                </p>
+                <span class="feature-number">09</span>
             </article>
 
         </div>
@@ -556,19 +578,19 @@
 
             {% if current_user %}
 
-            <a href="{{ url_for('tournament.index') }}" class="hero-primary-btn">
-                Open My Dashboard →
-            </a>
+                <a href="{{ url_for('tournament.index') }}" class="hero-primary-btn">
+                    Open My Dashboard →
+                </a>
 
             {% else %}
 
-            <a href="{{ url_for('auth.register') }}" class="hero-primary-btn">
-                Create Free Account →
-            </a>
+                <a href="{{ url_for('auth.register') }}" class="hero-primary-btn">
+                    Create Free Account →
+                </a>
 
-            <a href="{{ url_for('auth.login') }}" class="hero-secondary-btn">
-                Already Registered? Login
-            </a>
+                <a href="{{ url_for('auth.login') }}" class="hero-secondary-btn">
+                    Already Registered? Login
+                </a>
 
             {% endif %}
 
@@ -611,14 +633,14 @@
 
                 {% if current_user %}
 
-                <a href="{{ url_for('tournament.index') }}">
-                    My Tournaments
-                </a>
+                    <a href="{{ url_for('tournament.index') }}">
+                        My Tournaments
+                    </a>
 
                 {% else %}
 
-                <a href="{{ url_for('auth.login') }}">Login</a>
-                <a href="{{ url_for('auth.register') }}">Register</a>
+                    <a href="{{ url_for('auth.login') }}">Login</a>
+                    <a href="{{ url_for('auth.register') }}">Register</a>
 
                 {% endif %}
 
@@ -638,12 +660,11 @@
 
 
     <script>
-
         const menuButton = document.getElementById("mobileMenuBtn");
 
         const navLinks = document.querySelector(".landing-nav-links");
 
-        menuButton.addEventListener("click", function () {
+        menuButton.addEventListener("click", function() {
 
             navLinks.classList.toggle("mobile-nav-open");
 
@@ -651,14 +672,13 @@
 
         document.querySelectorAll(".landing-nav-links a").forEach(link => {
 
-            link.addEventListener("click", function () {
+            link.addEventListener("click", function() {
 
                 navLinks.classList.remove("mobile-nav-open");
 
             });
 
         });
-
     </script>
 
 </body>

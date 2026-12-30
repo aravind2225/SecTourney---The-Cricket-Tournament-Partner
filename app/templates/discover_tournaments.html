@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}Discover Tournaments | SecTourney{% endblock %}
+
+{% block content %}
+
+    <div class="page-header">
+        <div>
+            <h1>Discover Tournaments</h1>
+            <p>Explore cricket tournaments created by the SecTourney community.</p>
+        </div>
+        <a class="btn-secondary" href="{{ url_for('tournament.index') }}">
+            My Tournaments
+        </a>
+    </div>
+
+    <div class="panel discovery-panel">
+        <form method="GET" action="{{ url_for('tournament.discover_tournaments') }}">
+            <div class="form-group">
+                <label for="q">Search by tournament name</label>
+                <div class="discovery-search-row">
+                    <input type="search" id="q" name="q" value="{{ search_query }}" placeholder="Search tournaments..."
+                        maxlength="150" autocomplete="off">
+                    <button type="submit" class="btn-primary">Search</button>
+                    {% if search_query %}
+                        <a class="btn-secondary" href="{{ url_for('tournament.discover_tournaments') }}">
+                            Clear
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="section-heading">
+        <h2>
+            {% if search_query %}
+                Search Results
+            {% else %}
+                All Tournaments
+            {% endif %}
+        </h2>
+        <span class="tag">{{ tournaments|length }} Found</span>
+    </div>
+
+    <div class="tournament-grid">
+        {% for t in tournaments %}
+            <div class="panel tournament-card">
+                <span class="tag">{{ t.format }} · {{ t.overs }} Overs</span>
+
+                <h2>{{ t.name }}</h2>
+
+                <p>{{ t.match_count }} Matches · {{ t.team_count }} Teams</p>
+
+                <p class="discovery-owner">
+                    Created by {{ t.owner_name }}
+                </p>
+
+                <a class="btn-primary" href="{{ url_for('tournament.dashboard',
+                                        tournament_id=t.id) }}">
+                    View Tournament →
+                </a>
+            </div>
+        {% else %}
+            <div class="panel empty">
+                {% if search_query %}
+                    <h3>No matching tournaments found</h3>
+                    <p>Try another tournament name.</p>
+                {% else %}
+                    <h3>No tournaments available</h3>
+                    <p>There are no tournaments in the directory yet.</p>
+                {% endif %}
+            </div>
+        {% endfor %}
+    </div>
+
+{% endblock %}

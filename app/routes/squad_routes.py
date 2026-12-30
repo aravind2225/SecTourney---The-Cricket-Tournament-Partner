@@ -11,7 +11,8 @@ from db import fetch_all
 
 from app.services.auth_service import (
     login_required,
-    get_owned_tournament
+    get_owned_tournament,
+    get_visible_tournament
 )
 
 
@@ -24,7 +25,7 @@ squad_bp = Blueprint("squad", __name__)
 @login_required
 def squads(tournament_id):
 
-    tournament = get_owned_tournament(
+    tournament = get_visible_tournament(
         tournament_id
     )
 

@@ -169,3 +169,33 @@ def get_owned_tournament(tournament_id):
         """,
         (tournament_id, user_id)
     )
+
+# ==========================================
+# TOURNAMENT VISIBILITY
+# ==========================================
+
+def get_visible_tournament(tournament_id):
+    """
+    Return a tournament to any authenticated user.
+
+    This function is intended only for read-only pages.
+    It must not be used by upload, edit, delete or other
+    tournament-management routes.
+    """
+
+    user_id = session.get("user_id")
+
+    if not user_id:
+        return None
+
+    return fetch_one(
+        """
+        SELECT
+            t.*,
+            u.username AS owner_name
+        FROM tournaments t
+        JOIN users u ON u.id = t.user_id
+        WHERE t.id = %s
+        """,
+        (tournament_id,)
+    )
